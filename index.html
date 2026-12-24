@@ -299,13 +299,15 @@
           <div class="slider" data-cfg="ttsRate" data-min="0.7" data-max="1.6" data-step="0.05" data-unit="x" data-label="Tốc độ giọng MC"></div>
           <div class="slider" data-cfg="ttsPitch" data-min="0.5" data-max="1.8" data-step="0.05" data-unit="x" data-label="Cao độ giọng (Pitch)"></div>
           <div class="card">
-            <label>Giọng MC AI Studio (Nam · Nữ · Song Ca · HD Mới)</label>
+            <label>Giọng MC Việt Bản Địa (6 Giọng Nam · Nữ · Song Ca)</label>
             <select id="voiceSel" data-cfg="voice"></select>
-            <div class="row mt" style="gap:5px">
-              <button class="btn ghost xs" id="btnPreviewFemale" style="flex:1" title="Chọn & nghe thử giọng Nữ HD Ava mới">👩 Nữ HD</button>
-              <button class="btn ghost xs" id="btnPreviewMale" style="flex:1" title="Chọn & nghe thử giọng Nam HD Andrew mới">👨 Nam HD</button>
-              <button class="btn ghost xs" id="btnPreviewDuo" style="flex:1" title="Chọn & nghe thử MC Song Ca Việt Nam + Nữ">🎭 Song Ca</button>
+            <div class="row mt" style="gap:4px">
+              <button class="btn ghost xs" id="btnPreviewFemale" style="flex:1" title="Chọn & nghe thử giọng Nữ Ngọc Lan">👩 Ngọc Lan</button>
+              <button class="btn ghost xs" id="btnPreviewMale2" style="flex:1" title="Chọn & nghe thử giọng Nam Quang Huy">👨 Quang Huy</button>
+              <button class="btn ghost xs" id="btnPreviewMale" style="flex:1" title="Chọn & nghe thử giọng Nam Trầm Vang">👨 Trầm Vang</button>
+              <button class="btn ghost xs" id="btnPreviewDuo" style="flex:1" title="Chọn & nghe thử MC Song Ca Nam + Nữ">🎭 Song Ca</button>
             </div>
+            <div id="autoMuteHint" class="muted sm mt" style="display:none;color:var(--mint2)">🔇 Khung Live 9:16 / TikTok LIVE Studio đang mở — tự động tắt tiếng bảng chỉnh để chống lặp giọng (nút nghe thử bên dưới vẫn nghe trực tiếp được).</div>
             <label class="mt">Hiệu Ứng Giọng MC Lạ &amp; Hay</label>
             <select id="voiceStyleSel" data-cfg="voiceStyle"></select>
             <button class="btn mint full" id="btnTestVoice">🔈 Nghe Thử Giọng MC Hiện Tại</button>

@@ -500,7 +500,7 @@ const Game = (() => {
       FX.rocket({ x: clamp(sp.x - 120, 40, W - 40), y: sp.y + 30, type: 'flower', scale: 0.7 });
       FX.rocket({ x: clamp(sp.x + 120, 40, W - 40), y: sp.y + 30, type: 'flower', scale: 0.7 });
     } else if (coins < 50) {
-      FX.waterfall(4); FX.halo(u, 7); MC.say(`Cảm ơn ${u.name}! Dàn pháo đại bàng!`);
+      FX.waterfall(4); FX.halo(u, 7);
       for (let i = 0; i < 10; i++) after(0.4 + i * 0.36, () => { const sp = spot('high'); FX.rocket({ x: sp.x, y: sp.y, type: pick(['chrys', 'peony', 'palm', 'multi']), color: col, scale: 0.95 }); });
       after(1.8, () => FX.lanternBanner(u, W / 2, H * 0.55));
     } else {
@@ -568,13 +568,33 @@ const Game = (() => {
     while (toasts.length > 4) toasts.shift();
   }
 
-  /* ---------- MC AI + Hiệu ứng Voice Lạ + File Voice Ngoài ---------- */
+  /* ---------- MC AI + Hiệu ứng Voice Lạ + File Voice Ngoài (Khóa đơn luồng chống đọc lặp / đè giọng) ---------- */
   const MC = {
-    q: [], cur: null, pend: new Map(), capText: '', capUntil: 0, ut: null, to: null,
+    q: [], cur: null, pend: new Map(), recent: new Map(), capText: '', capUntil: 0, ut: null, to: null,
     say(text, cat = 'welcome') {
       if (!CFG.tts && !CFG.showCaption) return;
-      if (this.q.length > 5) this.q.shift();
-      this.q.push({ text, cat: cat || 'welcome' });
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      // Chặn đọc lặp cùng 1 câu trong vòng 4.5 giây
+      const now = Date.now();
+      const prev = this.recent.get(clean);
+      if (prev && now - prev < 4500) return;
+      this.recent.set(clean, now);
+      if (this.recent.size > 40) { for (const [k, ts] of this.recent) if (now - ts > 8000) this.recent.delete(k); }
+      // Giữ hàng đợi gọn tối đa 2 câu để không bị dồn giọng trễ
+      while (this.q.length >= 2) this.q.shift();
+      this.q.push({ text: clean, cat: cat || 'welcome', forceAudition: false });
+      this.pump();
+    },
+    sayNow(text, cat = 'welcome', forceAudition = true) {
+      const clean = String(text || '').trim();
+      if (!clean) return;
+      clearTimeout(this.to);
+      this.q.length = 0;
+      this.cur = null;
+      this.ut = null;
+      Snd.stopVoice();
+      this.q.push({ text: clean, cat: cat || 'welcome', forceAudition: !!forceAudition });
       this.pump();
     },
     giftThanks(u, gname, n, coins) {
@@ -625,12 +645,13 @@ const Game = (() => {
     },
     speakTts(it, onFinish) {
       const doneCb = onFinish || (() => this.done());
-      if (!CFG.tts || !Snd.ready || (!STAGE_ONLY && CFG.muteControlAudio)) { this.to = setTimeout(doneCb, 1600 + it.text.length * 55); return; }
+      const muted = Snd.isCtrlMuted ? Snd.isCtrlMuted(!!it.forceAudition) : (!STAGE_ONLY && CFG.muteControlAudio);
+      if (!CFG.tts || !Snd.ready || muted) { this.to = setTimeout(doneCb, 1400 + it.text.length * 40); return; }
       const preset = Snd.getVoicePreset(CFG.voiceStyle);
       Snd.playVoiceCue(preset.key);
-      const delay = preset.cue === 'none' ? 0 : 210;
-      const rate = clamp((CFG.ttsRate || 1.15) * preset.rate, 0.6, 2.0);
-      const pitch = clamp((CFG.ttsPitch ?? 1.0) * preset.pitch, 0.4, 1.9);
+      const delay = preset.cue === 'none' ? 0 : 180;
+      const rate = clamp((CFG.ttsRate || 1.02) * preset.rate, 0.7, 1.6);
+      const pitch = clamp((CFG.ttsPitch ?? 1.0) * preset.pitch, 0.65, 1.5);
 
       setTimeout(async () => {
         if (this.cur !== it) return;
@@ -638,14 +659,14 @@ const Game = (() => {
         // 1. Nguồn TTS ngoài (FPT.AI / URL ngoài tùy chỉnh)
         if (eng === 'fpt' || eng === 'custom_url') {
           const ok = await Snd.playExternalTts(it.text, rate, () => doneCb());
-          if (ok) return;
+          if (ok || this.cur !== it) return;
         }
-        // 2. Giọng AI Studio Nam/Nữ (Edge Neural HD / Hoài My / Nam Minh / Song Ca qua Bridge hoặc server.py)
+        // 2. Giọng AI Việt Bản Địa (6 giọng Piper Studio Offline + Song Ca + Microsoft Neural Việt)
         const wantAi = eng === 'ai' || (eng === 'auto' && (!CFG.voice || String(CFG.voice).startsWith('ai:')));
         if (wantAi) {
-          const vKey = String(CFG.voice || '').startsWith('ai:') ? CFG.voice : 'ai:duo:vn';
-          const ok = await Snd.playAiTts(it.text, vKey, rate, pitch, () => doneCb(), it.cat);
-          if (ok) return;
+          const vKey = String(CFG.voice || '').startsWith('ai:') ? CFG.voice : 'ai:piper:duo';
+          const ok = await Snd.playAiTts(it.text, vKey, rate, pitch, () => doneCb(), it.cat, !!it.forceAudition);
+          if (ok || this.cur !== it) return;
         }
         // 3. Dự phòng giọng trình duyệt (Web Speech API)
         if (this.cur === it) this.speakBrowser(it, preset, doneCb);

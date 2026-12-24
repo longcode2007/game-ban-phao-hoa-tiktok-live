@@ -569,8 +569,7 @@ const UI = (() => {
     });
     $('#btnTestVoice')?.addEventListener('click', () => {
       unlockAudio();
-      const st = Snd.getVoicePreset(CFG.voiceStyle);
-      Game.MC.say(`Chào mừng cả nhà đến với đêm hội pháo hoa đón Tết Đinh Mùi 2027! Đang thử giọng ${st.label}!`, 'welcome');
+      Game.MC.sayNow('Xin chào cả nhà yêu dấu! Chúc phòng live đêm nay rực rỡ pháo hoa đón Tết Đinh Mùi 2027!', 'welcome', true);
     });
     const quickPickVoice = (key, sampleText, cat = 'welcome') => {
       unlockAudio();
@@ -580,11 +579,12 @@ const UI = (() => {
       if ($('#voiceEngineSel')) $('#voiceEngineSel').value = 'auto';
       applyCfgChange('voice');
       saveCfg(true);
-      Game.MC.say(sampleText, cat);
+      Game.MC.sayNow(sampleText, cat, true);
     };
-    $('#btnPreviewFemale')?.addEventListener('click', () => quickPickVoice('ai:en-US-AvaMultilingualNeural', 'Xin chào cả nhà yêu dấu! Chúc mọi người năm mới 2027 vạn sự như ý, tài lộc ngập tràn!', 'welcome'));
-    $('#btnPreviewMale')?.addEventListener('click', () => quickPickVoice('ai:en-US-AndrewMultilingualNeural', 'Chào mừng quý khán giả đến với đại tiệc pháo hoa rực rỡ đêm nay! Hãy thả tim thật mạnh nào!', 'vip'));
-    $('#btnPreviewDuo')?.addEventListener('click', () => quickPickVoice('ai:duo:vn', 'Chúc mừng đại gia đã kích hoạt đại tiệc pháo hoa đón Tết Đinh Mùi 2027!', 'gift'));
+    $('#btnPreviewFemale')?.addEventListener('click', () => quickPickVoice('ai:piper:ngoclan', 'Xin chào cả nhà yêu dấu! Mình là Ngọc Lan, chúc mọi người năm mới vạn sự như ý!', 'welcome'));
+    $('#btnPreviewMale')?.addEventListener('click', () => quickPickVoice('ai:piper:tramvang', 'Chào mừng quý khán giả đến với đại tiệc pháo hoa rực rỡ đêm nay! Thả tim thật mạnh nào!', 'vip'));
+    $('#btnPreviewMale2')?.addEventListener('click', () => quickPickVoice('ai:piper:quanghuy', 'Cảm ơn cả nhà đã đồng hành cùng đêm hội pháo hoa đón xuân 2027!', 'gift'));
+    $('#btnPreviewDuo')?.addEventListener('click', () => quickPickVoice('ai:piper:duo', 'Hoan hô đại gia đã kích hoạt đại tiệc pháo hoa đón Tết Đinh Mùi 2027!', 'gift'));
 
     // Modal Hướng dẫn Live & Chức năng (?)
     const helpModal = $('#helpModal');
@@ -784,30 +784,30 @@ const UI = (() => {
     const sel = $('#voiceSel');
     if (!sel) return;
     const fill = () => {
-      const cur = CFG.voice || 'ai:duo:vn';
+      const cur = CFG.voice || 'ai:piper:duo';
       sel.innerHTML = '';
 
-      // Nhóm 1: MC Song Ca Nam & Nữ
+      // Nhóm 1: MC Song Ca & Đa Giọng Việt Bản Địa
       const gDuo = document.createElement('optgroup');
-      gDuo.label = '🎭 MC Song Ca Tung Hứng (Nam + Nữ)';
+      gDuo.label = '🎭 MC Song Ca & Đa Giọng Việt (Luân phiên tự động)';
       Snd.AI_VOICES.filter(v => v.group === 'duo').forEach(v => {
         const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
         gDuo.appendChild(o);
       });
       sel.appendChild(gDuo);
 
-      // Nhóm 2: Giọng AI Thế Hệ Mới HD (Biểu cảm, siêu mượt)
-      const gHd = document.createElement('optgroup');
-      gHd.label = '✨ Giọng AI Thế Hệ Mới HD (Nam & Nữ Rất Hay)';
-      Snd.AI_VOICES.filter(v => v.group === 'hd').forEach(v => {
+      // Nhóm 2: 6 Giọng Việt Bản Địa Chuẩn Studio (Offline ONNX)
+      const gPip = document.createElement('optgroup');
+      gPip.label = '🇻🇳 6 Giọng Việt Bản Địa Studio (100% Người Việt · Siêu Nhanh)';
+      Snd.AI_VOICES.filter(v => v.group === 'piper').forEach(v => {
         const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
-        gHd.appendChild(o);
+        gPip.appendChild(o);
       });
-      sel.appendChild(gHd);
+      sel.appendChild(gPip);
 
-      // Nhóm 3: Giọng Việt Bản Địa Chuẩn Studio
+      // Nhóm 3: Giọng Microsoft Neural Cloud & Dự phòng
       const gVn = document.createElement('optgroup');
-      gVn.label = '🇻🇳 Giọng Việt Bản Địa Chuẩn Studio (Hoài My · Nam Minh)';
+      gVn.label = '☁️ Giọng Microsoft Neural Việt (Cloud)';
       Snd.AI_VOICES.filter(v => v.group === 'vn').forEach(v => {
         const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
         gVn.appendChild(o);
@@ -932,10 +932,13 @@ const UI = (() => {
       };
 
       if (typeof OBS_CH !== 'undefined' && OBS_CH) {
+        OBS_CH.postMessage({ type: 'stageHello', from: CLIENT_ID });
+        window.addEventListener('beforeunload', () => { try { OBS_CH.postMessage({ type: 'stageBye', from: CLIENT_ID }); } catch (e) { } });
         OBS_CH.onmessage = e => {
           const d = e.data;
           if (!d || d.from === CLIENT_ID) return;
-          if (d.type === 'cfg') applyLiveSync(d.cfg, d.mid);
+          if (d.type === 'pingStage') OBS_CH.postMessage({ type: 'stageHello', from: CLIENT_ID });
+          else if (d.type === 'cfg') applyLiveSync(d.cfg, d.mid);
           else if (d.type === 'remote') applyRemote(d.cmd, d.payload, d.mid);
         };
       }
@@ -965,6 +968,27 @@ const UI = (() => {
       const dot = $('#stDot');
       if (dot) { dot.className = 'dot' + (st === 'on' ? ' on' : st === 'wait' ? ' wait' : ''); }
     });
+
+    // Tự động nhận diện khi khung Live (?obs=1 / ?phone=1) đang mở → tự tắt tiếng bảng chỉnh để CHỐNG LẶP GIỌNG!
+    const localStages = new Set();
+    let wsStages = 0;
+    const refreshStageMute = () => {
+      const active = (wsStages > 0 || localStages.size > 0);
+      Snd.setLiveStageActive(active);
+      if ($('#autoMuteHint')) {
+        $('#autoMuteHint').style.display = active ? 'block' : 'none';
+      }
+    };
+    if (Bridge.onStageCount) Bridge.onStageCount(cnt => { wsStages = cnt; refreshStageMute(); });
+    if (typeof OBS_CH !== 'undefined' && OBS_CH) {
+      OBS_CH.onmessage = e => {
+        const d = e.data;
+        if (!d || d.from === CLIENT_ID) return;
+        if (d.type === 'stageHello') { localStages.add(d.from); refreshStageMute(); }
+        else if (d.type === 'stageBye') { localStages.delete(d.from); refreshStageMute(); }
+      };
+      OBS_CH.postMessage({ type: 'pingStage', from: CLIENT_ID });
+    }
 
     setInterval(renderLeaderboards, 1200);
     renderLeaderboards();

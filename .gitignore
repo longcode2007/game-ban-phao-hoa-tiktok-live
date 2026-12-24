@@ -3,6 +3,9 @@ __pycache__/
 *.py[cod]
 *$py.class
 
+# Local AI voice models (Piper ONNX - downloaded locally, not committed)
+models/
+
 # Large local screen recordings & temp files
 *.mp4
 *.mov

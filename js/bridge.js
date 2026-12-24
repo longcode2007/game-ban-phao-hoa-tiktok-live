@@ -2,7 +2,7 @@
 /* ===== Kết nối WebSocket Bridge (TikFinity / TikTok-Live-Connector / tiktok_bridge.py) & API Quà TikTok ===== */
 const Bridge = (() => {
   let ws = null, reconnectTimer = null, manualClose = false, connected = false, roomState = '';
-  const listeners = [], syncListeners = [], remoteListeners = [];
+  const listeners = [], syncListeners = [], remoteListeners = [], stageCountListeners = [];
   const ttsPending = new Map();
   const streakState = new Map(); // theo dõi repeatCount thời gian thực tránh bắn lặp
 
@@ -12,6 +12,7 @@ const Bridge = (() => {
   function onStatus(fn) { listeners.push(fn); }
   function onSyncCfg(fn) { syncListeners.push(fn); }
   function onRemote(fn) { remoteListeners.push(fn); }
+  function onStageCount(fn) { stageCountListeners.push(fn); }
 
   function normUser(d) {
     d = d || {};
@@ -132,6 +133,11 @@ const Bridge = (() => {
           for (const fn of remoteListeners) { try { fn(d.cmd, d.payload || {}, d.mid); } catch (e) { } }
         }
         break;
+      case 'stagecount': {
+        const cnt = Number(d.count || 0);
+        for (const fn of stageCountListeners) { try { fn(cnt); } catch (e) { } }
+        break;
+      }
       case 'ttsresult': {
         const rid = String(d.id || '');
         const p = ttsPending.get(rid);
@@ -143,7 +149,7 @@ const Bridge = (() => {
               const bin = atob(d.audioB64);
               const arr = new Uint8Array(bin.length);
               for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-              p.resolve(arr.buffer);
+              p.resolve({ buf: arr.buffer, mime: d.mime || 'audio/wav' });
             } catch (e) { p.resolve(null); }
           } else p.resolve(null);
         }
@@ -172,6 +178,7 @@ const Bridge = (() => {
       connected = true;
       emitStatus('on', 'Đã kết nối App PC Bridge', roomState || 'Đang lắng nghe sự kiện LIVE');
       if (!silent) UI.log('🟢 Đã kết nối Bridge: ' + url, 'sys');
+      try { ws.send(JSON.stringify({ action: 'hello', role: STAGE_ONLY ? 'stage' : 'control', from: CLIENT_ID })); } catch (e) { }
       if (!STAGE_ONLY && CFG.remoteSync) sendSyncCfg(CFG, CLIENT_ID + '_init');
       if (CFG.username || CFG.roomId) linkRoom();
       requestGifts(true);
@@ -287,5 +294,5 @@ const Bridge = (() => {
     });
   }
 
-  return { connect, disconnect, linkRoom, requestGifts, startAutoSync, onStatus, onSyncCfg, onRemote, sendSyncCfg, sendRemote, requestTts, get connected() { return connected; } };
+  return { connect, disconnect, linkRoom, requestGifts, startAutoSync, onStatus, onSyncCfg, onRemote, onStageCount, sendSyncCfg, sendRemote, requestTts, get connected() { return connected; } };
 })();

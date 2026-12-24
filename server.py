@@ -21,11 +21,9 @@ HOST = os.environ.get("HOST", "127.0.0.1")
 PORT = int(os.environ.get("PORT", "8088"))
 AVATAR_HOSTS = ("tiktokcdn.com", "tiktokcdn-us.com", "tiktokcdn-eu.com", "muscdn.com", "ibytedtos.com")
 
-try:
-    import edge_tts
-    HAS_EDGE_TTS = True
-except Exception:
-    HAS_EDGE_TTS = False
+sys.path.insert(0, os.path.join(ROOT, "bridge"))
+import viet_tts
+HAS_EDGE_TTS = viet_tts.HAS_EDGE_TTS
 
 # Bộ nhớ đệm âm thanh TTS (tối đa 120 câu gần nhất) để câu lặp lại phát tức thì
 TTS_CACHE = collections.OrderedDict()
@@ -245,27 +243,27 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
     def do_GET(self):
         if self.path.startswith("/api/tts-info"):
-            self.send_json({"ok": True, "edgeTts": HAS_EDGE_TTS})
+            self.send_json({"ok": True, "edgeTts": HAS_EDGE_TTS, "piperViet": viet_tts.has_piper_models()})
             return
 
         if self.path.startswith("/api/tts"):
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
             text = (qs.get("text") or [""])[0].strip()
-            voice = (qs.get("voice") or ["vi-VN-HoaiMyNeural"])[0].strip()
+            voice = (qs.get("voice") or ["piper:ngoclan"])[0].strip()
             try:
-                rate = float((qs.get("rate") or ["1.05"])[0])
+                rate = float((qs.get("rate") or ["1.02"])[0])
                 pitch = float((qs.get("pitch") or ["1.0"])[0])
             except ValueError:
-                rate, pitch = 1.05, 1.0
+                rate, pitch = 1.02, 1.0
             if not text:
                 self.send_error(400, "Missing text")
                 return
             try:
-                data = synth_ai_tts(text, voice, rate, pitch)
+                data, mime = viet_tts.synth_tts(text, voice, rate, pitch)
                 if not data:
                     self.send_error(502, "Empty TTS")
                     return
-                self.send_audio(data, "audio/mpeg")
+                self.send_audio(data, mime)
             except Exception as exc:
                 self.send_json({"ok": False, "error": str(exc)}, 502)
             return

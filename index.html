@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Pháo Hoa Đón Tết – TikTok LIVE Game</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#06110d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%230b0f1a'/%3E%3Cpath d='M23.5 9.5v13.2a5.8 5.8 0 1 1-4.2-5.55v3.5a2.4 2.4 0 1 0 1.4 2.2V8.2h2.8a6.7 6.7 0 0 0 6.2 5.6v3.1a9.5 9.5 0 0 1-6.2-2.2z' fill='%2325F4EE' transform='translate(-1.3,-1)'/%3E%3Cpath d='M23.5 9.5v13.2a5.8 5.8 0 1 1-4.2-5.55v3.5a2.4 2.4 0 1 0 1.4 2.2V8.2h2.8a6.7 6.7 0 0 0 6.2 5.6v3.1a9.5 9.5 0 0 1-6.2-2.2z' fill='%23FE2C55' transform='translate(1.3,1)'/%3E%3Cpath d='M23.5 9.5v13.2a5.8 5.8 0 1 1-4.2-5.55v3.5a2.4 2.4 0 1 0 1.4 2.2V8.2h2.8a6.7 6.7 0 0 0 6.2 5.6v3.1a9.5 9.5 0 0 1-6.2-2.2z' fill='%23FFFFFF'/%3E%3Ccircle cx='31.5' cy='9.5' r='2.3' fill='%23FFD23F'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<div id="app">
+  <!-- ============ CỘT TRÁI: LIVE & BRIDGE ============ -->
+  <aside id="left" class="panel">
+    <div class="phead">
+      <div class="ptitle"><span class="picon logo-tt" id="logoLeft"></span><span class="brand-wrap"><span>TIKTOK LIVE</span><small>BRIDGE &amp; GIFT API</small></span></div>
+      <div class="pbtns"><button class="ibtn help-btn" id="btnHelpL" title="Hướng dẫn Live & Chức năng (?)">?</button><button class="ibtn" id="btnHome" title="Về mặc định hiển thị">⌂</button><button class="ibtn" id="btnHideL" title="Ẩn bảng (phím H)">‹</button></div>
+    </div>
+    <div class="card status">
+      <div>
+        <div class="st-title" id="stTitle">Chưa bật App PC Bridge</div>
+        <div class="st-sub"><span class="dot" id="stDot"></span><span id="stSub">Chưa kết nối</span></div>
+        <div class="st-sub muted" id="stUrl">(127.0.0.1:21213)</div>
+      </div>
+      <div class="badge gold">AUTO-SLOT / x10</div>
+    </div>
+    <div class="tabs grid3" data-tabs="L">
+      <button data-tab="cmt" class="on">Lệnh Comment</button>
+      <button data-tab="gift">Quà API</button>
+      <button data-tab="log">Nhật Ký</button>
+      <button data-tab="sim">Giả Lập</button>
+      <button data-tab="obs">Link OBS</button>
+      <button data-tab="adv">Nâng Cao</button>
+    </div>
+    <div class="pbody">
+      <!-- Lệnh comment -->
+      <section class="page on" data-page="cmt">
+        <div class="sec-h">Kết Nối &amp; Mapping Bình Luận <span class="badge mint" id="cmtBadge">SẴN SÀNG</span></div>
+        <div class="row"><input type="text" data-cfg="username" placeholder="@username kênh TikTok"><button class="btn mint" id="btnLink">Nối</button></div>
+        <div class="card">
+          <label>Bắt Hiện Pháo Hoa Chữ 3D Từ Comment</label>
+          <select data-cfg="textFwMode">
+            <option value="smart">Thông minh (Lời chúc, tỉnh thành, điều ước &amp; câu ngắn)</option>
+            <option value="all">Tất cả mọi bình luận hợp lệ</option>
+            <option value="keyword">Chỉ khi khớp từ khóa bên dưới</option>
+          </select>
+          <label class="mt">Từ Khóa Bắt Pháo Hoa Chữ (cách nhau dấu phẩy)</label>
+          <input type="text" data-cfg="textFwKw" placeholder="VD: chúc, tết, tài lộc, hà nội, sài gòn...">
+        </div>
+        <div class="card"><label>Lọc Từ Khóa Thả Đèn Trời (để trống = nhận tất cả)</label><input type="text" data-cfg="lanternKw" placeholder="VD: chúc, tết, năm mới..."></div>
+        <div class="card"><label>Bộ Lọc Từ Cấm (cách nhau dấu phẩy)</label><input type="text" data-cfg="banned" placeholder="VD: spam, quảng cáo..."></div>
+        <div class="slider" data-cfg="maxWish" data-min="10" data-max="40" data-step="1" data-unit=" ký tự" data-label="Độ dài tối đa lời chúc"></div>
+        <div class="slider" data-cfg="commentUserGoal" data-min="2" data-max="30" data-step="1" data-unit=" cmt" data-label="Mốc Comment cá nhân (Phác họa AVT)"></div>
+        <div class="slider" data-cfg="commentRoomGoal" data-min="10" data-max="200" data-step="5" data-unit=" cmt" data-label="Mốc Comment toàn phòng (Bão Pháo)"></div>
+        <div class="card"><label>Mẫu câu cảm ơn Follow / Share</label><input type="text" data-cfg="thankTpl"></div>
+        <div class="row"><input type="text" id="testCmt" placeholder="Gõ thử comment để kiểm tra khớp lệnh..."><button class="btn ghost" id="btnTestCmt">Gửi thử</button></div>
+        <div class="help">
+          <b>Lệnh &amp; Tri Ân Comment:</b><br>
+          • Đủ <b>Mốc Comment cá nhân</b> → Pháo hoa <b>phác họa đúng ảnh Avatar</b> + khắc tên 3D trên bầu trời!<br>
+          • Đủ <b>Mốc Comment toàn phòng</b> → Bão pháo quạt cầu vồng + Thác lửa + phác họa AVT Top bình luận + cộng Giờ Vàng.<br>
+          • Lời chúc (<i>chúc, tết, tài lộc...</i>) → pháo chữ 3D xếp hàng chống đè · <code>!mau cam/vang/cauvong</code> → đổi màu pháo.<br>
+          • Comment hài (<i>haha, hihi, =))</i>) → Pháo Mặt Cười / Mèo Thần Tài · Minigame: gõ số <code>00–99</code>.
+        </div>
+      </section>
+      <!-- Quà API -->
+      <section class="page" data-page="gift">
+        <div class="subtabs" data-subtabs="gift">
+          <button data-sub="catalog" class="on">🎁 Kho Quà API</button>
+          <button data-sub="tiers">⚙️ Mốc Quà Tùy Ý</button>
+        </div>
+
+        <!-- Mục 1: Kho Quà API tự động đồng bộ -->
+        <div class="subpage on" data-subpage="catalog">
+          <div class="sec-h">API Quà TikTok LIVE <span class="badge mint" id="giftApiBadge">ĐANG TẢI...</span></div>
+          <div class="card">
+            <div class="row between">
+              <div><b id="giftApiTitle">Danh mục TikTok Webcast</b><div class="muted sm" id="giftApiSub">Tự động cập nhật khi mở game &amp; nối phòng LIVE</div></div>
+            </div>
+            <div class="row mt">
+              <button class="btn mint sm" id="btnSyncGifts" style="flex:1">↻ Đồng bộ ngay</button>
+              <button class="btn ghost sm" id="btnImportGifts">JSON</button>
+            </div>
+          </div>
+          <div class="tg"><span>Tự cập nhật API Quà khi mở phòng LIVE<small>Tự đồng bộ ngay khi mở game, khi nối phòng và mỗi 10 phút</small></span><label class="sw"><input type="checkbox" data-cfg="autoSyncGifts"><i></i></label></div>
+          <div class="card">
+            <div class="row between" style="margin-bottom:6px">
+              <label style="margin:0">Mốc Quà Ẩn/Hiện Trên OBS <span class="muted sm" id="slotCountLbl">(5/5)</span></label>
+              <div class="row" style="gap:4px">
+                <button class="btn xs mint" id="btnAddSlot" title="Thêm mốc quà hiển thị trên OBS (tối đa 6)">+ Thêm</button>
+                <button class="btn xs ghost" id="btnResetSlots" title="Về 5 mốc mặc định">↺</button>
+              </div>
+            </div>
+            <div id="giftSlotRow" class="obs-slot-list"></div>
+          </div>
+          <div class="row" style="margin:6px 0"><input type="text" id="giftSearch" placeholder="Tìm tên quà, ID (5655) hoặc xu..."></div>
+          <div id="giftApiList" class="gift-list"></div>
+        </div>
+
+        <!-- Mục 2: Chỉnh mốc quà & kịch bản tùy ý -->
+        <div class="subpage" data-subpage="tiers">
+          <div class="sec-h">Thay Thế Mốc Quà Tùy Ý <button class="btn xs ghost" id="btnResetTiers" style="margin-left:auto">↺ Mặc định</button></div>
+          <div class="help" style="margin-top:0">Sửa trực tiếp số <b>Xu tối thiểu</b> hoặc đổi <b>Hiệu ứng pháo</b> cho từng mốc bên dưới — có hiệu lực ngay lập tức và tự đồng bộ OBS.</div>
+          <div id="giftTierList" class="tier-list"></div>
+          <div class="sec-h">Combo cộng dồn quà nhỏ</div>
+          <div class="help">x10 Quạt 7 quả cầu vồng · x20 Mưa Avatar · x30 Liên thanh 15 quả · x50/x100 Đại Tiệc Mini 3 đợt + thác lửa + MC hô tên</div>
+          <div class="tg"><span>Ưu tiên quà lớn nhảy cóc (Priority Queue)</span><label class="sw"><input type="checkbox" data-cfg="priorityJump"><i></i></label></div>
+          <div class="tg"><span>Tạm khóa pháo thường khi Đại Tiệc 500+</span><label class="sw"><input type="checkbox" data-cfg="lockOnVip"><i></i></label></div>
+        </div>
+      </section>
+      <!-- Nhật ký -->
+      <section class="page" data-page="log">
+        <div class="sec-h">Bảng Xếp Hạng Đêm Nay <span class="badge mint" id="viewerBadge">👁 0</span></div>
+        <div class="lb" id="lbScore"></div>
+        <div class="sec-h">Top Chăm Chỉ (thả tim)</div>
+        <div class="lb" id="lbLike"></div>
+        <div class="sec-h">Bảng Vàng VIP</div>
+        <div class="lb" id="lbVip"></div>
+        <div class="sec-h">Nhật Ký Sự Kiện <button class="btn xs ghost" id="btnClearLog">Xóa</button></div>
+        <div id="log"></div>
+      </section>
+      <!-- Giả lập -->
+      <section class="page" data-page="sim">
+        <div class="sec-h">Giả Lập Tương Tác Nhanh <span class="badge mint">DEMO</span></div>
+        <div class="simgrid">
+          <button data-sim="like">❤️ Thả Tim x30</button>
+          <button data-sim="like300">💗 Thả Tim x300</button>
+          <button data-sim="wish">💬 Lời Chúc</button>
+          <button data-sim="fun">😆 Comment Hài</button>
+          <button data-sim="follow">➕ Follow</button>
+          <button data-sim="share">↗ Share</button>
+          <button data-sim="join">👋 Vào Phòng (Join)</button>
+          <button data-sim="idleVoice">🎤 MC Phòng Trầm</button>
+          <button data-sim="g1">🌹 Pháo Cúc 1</button>
+          <button data-sim="c10">🌹 Combo x10</button>
+          <button data-sim="c30">🌹 Combo x30</button>
+          <button data-sim="c100">🌹 Combo x100</button>
+          <button data-sim="g5">🫰 Trái Tim 5</button>
+          <button data-sim="g20">🍩 Liễu Vàng 20</button>
+          <button data-sim="g50">💐 Ngân Hà 50</button>
+          <button data-sim="g99">🕊 Vẽ Tên 99</button>
+          <button data-sim="g199">⚡ Sấm Sét 199</button>
+          <button data-sim="g300">✨ Chòm Sao 300</button>
+          <button data-sim="g1000" class="vip">🐉 Đại Tiệc 1000</button>
+          <button data-sim="golden">⚡ Giờ Vàng</button>
+          <button data-sim="mini">🎯 Minigame</button>
+          <button data-sim="free">🎆 Pháo Miễn Phí</button>
+          <button data-sim="cmtGoal">💬 Mốc Comment AVT</button>
+          <button data-sim="t30">✨ Đại Lễ 30p</button>
+          <button data-sim="t60">🐉 Đại Lễ 60p</button>
+          <button data-sim="t90">🌌 Đại Lễ 90p</button>
+          <button data-sim="t120">👑 Đại Lễ 120p+</button>
+        </div>
+        <div class="tg"><span>Tự động giả lập phòng live đông người</span><label class="sw"><input type="checkbox" data-cfg="autoSim"><i></i></label></div>
+        <div class="slider" data-cfg="simRate" data-min="5" data-max="100" data-step="1" data-unit="%" data-label="Độ đông phòng live"></div>
+      </section>
+      <!-- OBS -->
+      <section class="page" data-page="obs">
+        <div class="sec-h">Khung Điện Thoại Dọc 9:16 · OBS / TikTok LIVE <span class="badge mint">9:16</span></div>
+        <div class="card">
+          <label>Mở Nhanh Cửa Sổ Chuẩn Điện Thoại Dọc (PC)</label>
+          <div class="row">
+            <button class="btn mint sm" id="btnOpenPhone" style="flex:1">📱 Mở khung 405×720</button>
+            <button class="btn ghost sm" id="btnOpenPhoneHD" title="Mở cửa sổ 540×960 chuẩn 9:16">540×960</button>
+          </div>
+          <label class="mt">Kiểu khớp màn hình điện thoại / OBS</label>
+          <select data-cfg="obsFit">
+            <option value="contain">Giữ chuẩn 9:16 (1080×1920 — khuyến nghị OBS / LIVE Studio)</option>
+            <option value="cover">Phủ kín màn điện thoại dài (9:19.5 / 9:20 — không viền đen)</option>
+            <option value="stretch">Kéo khít 100% khung hiện tại</option>
+          </select>
+        </div>
+        <div class="tg"><span>Vùng an toàn UI TikTok LIVE<small>Tránh thanh tên phòng phía trên &amp; khung comment phía dưới</small></span><label class="sw"><input type="checkbox" data-cfg="tiktokSafe"><i></i></label></div>
+        <div class="tg"><span>Hiện khung lưới vùng che TikTok (chỉ để căn)<small>Tự động ẩn khi phát trên khung Live / OBS</small></span><label class="sw"><input type="checkbox" data-cfg="showSafeGuide"><i></i></label></div>
+        <div class="tg"><span>Chỉnh setting &amp; điều khiển ngầm tức thì<small>Tự đồng bộ ngay sang khung 9:16 (Popup + OBS qua Bridge) không cần reload</small></span><label class="sw"><input type="checkbox" data-cfg="remoteSync"><i></i></label></div>
+        <div class="tg"><span>Tắt tiếng ở bảng điều khiển (chống vang âm)<small>Chỉ phát âm thanh ở cửa sổ Live 9:16 / OBS</small></span><label class="sw"><input type="checkbox" data-cfg="muteControlAudio"><i></i></label></div>
+        <div class="card"><label>Link nguồn trình duyệt OBS / LIVE Studio (có nền)</label><textarea id="obsLink" readonly rows="2"></textarea><button class="btn mint full" data-copy="obsLink">Copy link OBS có nền</button></div>
+        <div class="card"><label>Link nền trong suốt (lồng lên camera thật)</label><textarea id="obsLinkA" readonly rows="2"></textarea><button class="btn ghost full" data-copy="obsLinkA">Copy link nền trong suốt</button></div>
+        <div class="card"><label>Link mở trên Điện Thoại Dọc (Full màn hình)</label><textarea id="phoneLink" readonly rows="2"></textarea><button class="btn ghost full" data-copy="phoneLink">Copy link Điện Thoại 9:16</button></div>
+        <div class="help">
+          <b>3 cách phát đúng khung điện thoại dọc TikTok LIVE:</b><br>
+          1. <b>OBS / TikTok LIVE Studio:</b> Thêm <i>Browser Source</i> → dán link OBS → Width <b>1080</b>, Height <b>1920</b> → tích <i>Control audio via OBS</i>.<br>
+          2. <b>Quay cửa sổ PC (Window Capture):</b> Bấm <b>📱 Mở khung 405×720</b> (hoặc <b>540×960</b>) để mở cửa sổ đúng tỷ lệ điện thoại dọc.<br>
+          3. <b>Mở thẳng trên điện thoại:</b> Mở <i>Link Điện Thoại 9:16</i> trên Chrome/Safari → chọn <i>Thêm vào màn hình chính</i> để chạy toàn màn hình dọc không thanh địa chỉ.
+        </div>
+      </section>
+      <!-- Nâng cao -->
+      <section class="page" data-page="adv">
+        <div class="sec-h">Cấu Hình Nâng Cao (Tùy Chọn)</div>
+        <div class="card"><label>WebSocket Bridge (TikFinity / tiktoklive-bridge)</label><input type="text" data-cfg="wsUrl"><div class="row mt"><button class="btn mint" id="btnConnect">Kết nối</button><button class="btn ghost" id="btnDisconnect">Ngắt</button></div></div>
+        <div class="tg"><span>Tự động kết nối lại Bridge</span><label class="sw"><input type="checkbox" data-cfg="autoConnect"><i></i></label></div>
+        <div class="card"><label>Server API Python (khi chạy web từ GitHub Pages)</label><input type="text" data-cfg="apiBase" placeholder="VD: http://127.0.0.1:8088 (để trống = tự nhận)"><div class="muted sm mt">Khi chạy trên GitHub Pages, game tự dùng giọng trình duyệt &amp; kho quà chuẩn. Nếu bật thêm <code>python server.py</code> trên máy, nhập <code>http://127.0.0.1:8088</code> để dùng AI TTS Hoài My/Nam Minh &amp; proxy Avatar.</div></div>
+        <div class="card"><label>EulerStream Sign API Key</label><input type="password" data-cfg="signKey" placeholder="(gửi cho bridge khi bấm Nối)"></div>
+        <div class="card"><label>Room ID Thủ Công (nếu cần)</label><input type="text" data-cfg="roomId" placeholder="Tự động lấy từ @username"></div>
+        <div class="help">Trình duyệt không thể tự kết nối thẳng TikTok LIVE. Hãy chạy <b>TikFinity</b> (bật WebSocket API cổng 21213) hoặc file <code>bridge/tiktok_bridge.py</code> kèm theo. Game nhận định dạng sự kiện của TikTok-Live-Connector: <code>{"event":"gift","data":{...}}</code>.</div>
+      </section>
+    </div>
+    <div class="pfoot"><button class="btn ghost" id="btnCopyObs">Copy OBS</button><button class="btn mint" id="btnSaveL">Lưu Cấu Hình Live</button></div>
+  </aside>
+
+  <!-- ============ CỘT GIỮA: SÂN KHẤU 9:16 ============ -->
+  <main id="center">
+    <div id="stageWrap">
+      <canvas id="stage"></canvas>
+      <div id="giftBar"></div>
+      <div id="startHint">🔊 Bấm vào sân khấu để bật âm thanh</div>
+    </div>
+    <div id="footerPill"><span class="fp-logo" id="logoFooter"></span><b class="tt-txt">TIKTOK LIVE</b> <i>·</i> Pháo Hoa Đón Tết <i>·</i> AUTO-SLOT / x10 <i>·</i> Phím H ẩn / hiện</div>
+  </main>
+
+  <!-- ============ CỘT PHẢI: INGAME ============ -->
+  <aside id="right" class="panel">
+    <div class="phead">
+      <div class="ptitle"><span class="picon logo-fw" id="logoRight"></span><span class="brand-wrap"><span>PHÁO HOA ĐÓN TẾT</span><small>INGAME · OBS 9:16</small></span></div>
+      <div class="pbtns"><button class="ibtn help-btn" id="btnHelpR" title="Hướng dẫn Live & Chức năng (?)">?</button><button class="ibtn" id="btnFull" title="Toàn màn hình (F)">✷</button><button class="ibtn" id="btnHideR" title="Ẩn bảng (phím H)">✕</button></div>
+    </div>
+    <div class="tabs grid3" data-tabs="R">
+      <button data-tab="fest" class="on">Đêm Lễ Hội</button>
+      <button data-tab="audio">Âm &amp; Voice</button>
+      <button data-tab="disp">Hiển Thị OBS</button>
+    </div>
+    <div class="pbody">
+      <section class="page on" data-page="fest">
+        <div class="sec-h">Bối Cảnh Lễ Hội &amp; Chống Lag 3-Lane <span class="badge mint">KHÔNG PHE</span></div>
+        <div class="card"><label>Chủ Đề Đêm Pháo Hoa</label>
+          <select data-cfg="theme">
+            <option value="hoankiem">Đêm Giao Thừa Hồ Hoàn Kiếm</option>
+            <option value="songhuong">Đêm Hội Sông Hương / Kinh Thành</option>
+            <option value="choxuan">Chợ Xuân Truyền Thống (Đỏ - Vàng)</option>
+            <option value="thanglong">Đêm Giao Thừa Thăng Long</option>
+            <option value="edm">Đại Nhạc Hội EDM / Cyberpunk</option>
+          </select></div>
+        <div class="card"><label>Mật Độ Hạt Chống Lag</label>
+          <select data-cfg="quality">
+            <option value="light">Siêu Nhẹ (Celeron N4000 – tiết kiệm CPU)</option>
+            <option value="balanced">Cân Bằng (60 FPS, phản chiếu cơ bản)</option>
+            <option value="ultra">Siêu Đẹp (Bloom, 1080×1920, sóng nước)</option>
+          </select></div>
+        <div class="card"><label>Preset Nhanh</label>
+          <select data-cfg="preset">
+            <option value="normal">Tiêu Chuẩn (mốc tim 20/100/300/700/1500)</option>
+            <option value="warm">Khởi Động (mốc tim 10/50/150/350/800)</option>
+            <option value="peak">Giờ Cao Điểm (gom quà 1 xu mỗi 2 giây)</option>
+            <option value="top">Đua Top Đại Gia (pháo nhỏ tầng thấp, tầng cao cho VIP)</option>
+          </select></div>
+        <div class="slider" data-cfg="maxLanterns" data-min="5" data-max="30" data-step="1" data-unit=" đèn" data-label="Đèn trời tối đa cùng lúc"></div>
+        <div class="slider" data-cfg="levelBase" data-min="100" data-max="3000" data-step="50" data-unit=" xu" data-label="Mốc Xu lên cấp Lễ Hội đầu"></div>
+        <div class="slider" data-cfg="spotlight" data-min="8" data-max="20" data-step="1" data-unit="s" data-label="Thời lượng Spotlight VIP"></div>
+        <div class="tg"><span>Pháo trang trí nền khi phòng vắng<small>Tự bắn pháo nhẹ giữ không khí lễ hội</small></span><label class="sw"><input type="checkbox" data-cfg="idleShow"><i></i></label></div>
+        <div class="tg"><span>Minigame Đoán Số &amp; Pháo miễn phí<small>Mỗi 15 phút, xen kẽ nhau</small></span><label class="sw"><input type="checkbox" data-cfg="minigame"><i></i></label></div>
+        <div class="tg"><span>Đại lễ theo thời lượng Live<small>30p · 60p · 90p · 120p+ càng lâu càng đặc sắc</small></span><label class="sw"><input type="checkbox" data-cfg="timelineShows"><i></i></label></div>
+        <div class="card row between" style="font-size:11.5px">
+          <div><b id="liveClock">⏱ Live: 00:00</b><div class="muted sm" id="nextShowLbl">Đợt tới: Mốc 30p</div></div>
+          <span class="badge mint" id="cmtCountBadge">💬 0 cmt</span>
+        </div>
+        <button class="btn mint full" id="btnResetLB">↻ Reset BXH Đêm Nay</button>
+      </section>
+      <section class="page" data-page="audio">
+        <div class="subtabs" data-subtabs="audio">
+          <button data-sub="sfx" class="on">🔊 Âm Thanh &amp; SFX</button>
+          <button data-sub="voice">🎙️ Voice &amp; File Ngoài</button>
+        </div>
+
+        <!-- Mục 1: Âm thanh & SFX tách riêng từng sự kiện -->
+        <div class="subpage on" data-subpage="sfx">
+          <div class="sec-h">Âm Lượng &amp; Nhạc Nền BGM <span class="badge mint">WEB AUDIO</span></div>
+          <div class="slider" data-cfg="volMaster" data-min="0" data-max="100" data-step="1" data-unit="%" data-label="Âm Lượng Tổng"></div>
+          <div class="slider" data-cfg="volSfx" data-min="0" data-max="100" data-step="1" data-unit="%" data-label="Âm Thanh SFX"></div>
+          <div class="slider" data-cfg="volBgm" data-min="0" data-max="100" data-step="1" data-unit="%" data-label="Nhạc Nền BGM"></div>
+          <div class="card">
+            <label>Phong Cách Nhạc Nền Tự Phối</label>
+            <select data-cfg="bgmStyle">
+              <option value="tet">Nhạc Tết Ngũ Cung (Đàn Tranh)</option>
+              <option value="lofi">Chill Lofi Đêm Sông Hương</option>
+              <option value="edm">Đại Nhạc Hội EDM 128 BPM</option>
+              <option value="fest">Trống Hội Lân Sư Rồng Rộn Ràng</option>
+            </select>
+            <div class="row between mt">
+              <div><b>File Nhạc Nền Ngoài</b><div class="muted sm" id="mp3Name">Đang dùng nhạc tự phối</div></div>
+              <div class="row"><label class="btn ghost xs">📂 Tải<input type="file" id="mp3File" accept="audio/*" hidden></label><button class="btn danger xs" id="mp3Clear">✕</button></div>
+            </div>
+          </div>
+          <div class="sec-h">Tùy Chỉnh Âm Thanh Từng Sự Kiện <span class="badge mint">GẮN FILE</span></div>
+          <div id="sfxList" class="snd-list"></div>
+        </div>
+
+        <!-- Mục 2: Voice MC AI đa phong cách & File Voice ngoài -->
+        <div class="subpage" data-subpage="voice">
+          <div class="sec-h">Giọng Đọc MC AI Đa Phong Cách <span class="badge mint" id="ttsBadge">TTS</span></div>
+          <div class="tg"><span>Bật Giọng Đọc MC AI<small>Tự giảm nhạc nền còn 35% khi đọc · gộp chống spam</small></span><label class="sw"><input type="checkbox" data-cfg="tts"><i></i></label></div>
+          <div class="tg"><span>Voice chào khi vào phòng (Join Room)<small>5 mẫu câu kéo tương tác 3s đầu · chống lặp 12s</small></span><label class="sw"><input type="checkbox" data-cfg="joinVoice"><i></i></label></div>
+          <div class="tg"><span>Voice hỏi thăm khi phòng trầm<small>Tự phát ngẫu nhiên mỗi 2–3 phút nếu chat im ắng</small></span><label class="sw"><input type="checkbox" data-cfg="idleVoice"><i></i></label></div>
+          <div class="slider" data-cfg="volVoice" data-min="0" data-max="100" data-step="1" data-unit="%" data-label="Âm Lượng Voice"></div>
+          <div class="slider" data-cfg="ttsRate" data-min="0.7" data-max="1.6" data-step="0.05" data-unit="x" data-label="Tốc độ giọng MC"></div>
+          <div class="slider" data-cfg="ttsPitch" data-min="0.5" data-max="1.8" data-step="0.05" data-unit="x" data-label="Cao độ giọng (Pitch)"></div>
+          <div class="card">
+            <label>Giọng đọc Tiếng Việt (Nam / Nữ AI &amp; Trình duyệt)</label>
+            <select id="voiceSel" data-cfg="voice"></select>
+            <label class="mt">Hiệu Ứng Giọng MC Lạ &amp; Hay</label>
+            <select id="voiceStyleSel" data-cfg="voiceStyle"></select>
+            <button class="btn mint full" id="btnTestVoice">🔈 Nghe Thử Giọng MC Hiện Tại</button>
+          </div>
+          <div class="sec-h">Tích Hợp Nguồn Giọng &amp; File Ngoài <span class="badge gold">ĐA NGUỒN</span></div>
+          <div class="card">
+            <label>Nguồn Đọc Giọng (TTS Engine)</label>
+            <select id="voiceEngineSel" data-cfg="voiceEngine">
+              <option value="auto">Tự động (AI Nam/Nữ Tiếng Việt + Trình duyệt)</option>
+              <option value="ai">Giọng AI Tiếng Việt (Hoài My Nữ / Nam Minh Nam)</option>
+              <option value="browser">Chỉ dùng Giọng Trình Duyệt (Web Speech)</option>
+              <option value="fpt">Nguồn ngoài: FPT.AI TTS (Bắc · Trung · Nam)</option>
+              <option value="custom_url">Nguồn ngoài: Link API TTS tùy chỉnh ({text})</option>
+            </select>
+            <div id="extFptBox" class="mt" style="display:none">
+              <label>FPT.AI API Key</label>
+              <input type="password" data-cfg="extTtsKey" placeholder="Dán api-key từ fpt.ai...">
+              <label class="mt">Giọng FPT.AI (Nam / Nữ 3 miền)</label>
+              <select id="fptVoiceSel" data-cfg="extTtsVoice"></select>
+            </div>
+            <div id="extUrlBox" class="mt" style="display:none">
+              <label>URL API TTS Ngoài (dùng {text} làm nội dung đọc)</label>
+              <input type="text" data-cfg="extTtsUrl" placeholder="VD: https://api.example.com/tts?text={text}">
+            </div>
+            <label class="mt">Chế độ kết hợp khi có File / Link Voice ngoài</label>
+            <select data-cfg="voiceMode">
+              <option value="replace">Phát File / Link ngoài (thay TTS)</option>
+              <option value="both">Phát File / Link ngoài → MC AI đọc thêm tên</option>
+              <option value="tts_then_file">MC AI đọc lời chúc → chốt bằng File / Link ngoài</option>
+              <option value="random">Trộn ngẫu nhiên File ngoài &amp; Giọng TTS</option>
+            </select>
+          </div>
+          <div id="voiceClipList" class="snd-list"></div>
+        </div>
+      </section>
+      <section class="page" data-page="disp">
+        <div class="sec-h">Hiển Thị Trên Sân Khấu</div>
+        <div class="tg"><span>Chú thích quà tặng (avatar + combo)</span><label class="sw"><input type="checkbox" data-cfg="showToast"><i></i></label></div>
+        <div class="tg"><span>Rung màn hình khi nổ lớn</span><label class="sw"><input type="checkbox" data-cfg="shake"><i></i></label></div>
+        <div class="tg"><span>Bảng TOP 3 trên sân khấu</span><label class="sw"><input type="checkbox" data-cfg="showTop"><i></i></label></div>
+        <div class="tg"><span>Tên trên đầu nhân vật chibi</span><label class="sw"><input type="checkbox" data-cfg="showNames"><i></i></label></div>
+        <div class="tg"><span>Phụ đề lời MC AI</span><label class="sw"><input type="checkbox" data-cfg="showCaption"><i></i></label></div>
+        <div class="tg"><span>Thanh quà dưới sân khấu OBS<small id="obsSlotSummary">Đang hiện 5/5 mốc quà · sửa từng mốc ở tab Quà API</small></span><label class="sw"><input type="checkbox" data-cfg="showGiftBar"><i></i></label></div>
+        <button class="btn ghost full" id="btnEditObsSlots" style="margin-top:0;margin-bottom:8px">🎁 Sửa / Ẩn hiện từng mốc quà OBS</button>
+        <div class="tg"><span>Hiện FPS / số hạt</span><label class="sw"><input type="checkbox" data-cfg="showFps"><i></i></label></div>
+        <div class="card"><label>Link OBS 9:16</label><textarea id="obsLink2" readonly rows="3"></textarea><button class="btn mint full" data-copy="obsLink2">Copy</button></div>
+      </section>
+    </div>
+    <div class="pfoot"><button class="btn ghost" id="btnDefault">Mặc Định</button><button class="btn mint" id="btnSaveR">Lưu &amp; Đồng Bộ OBS</button></div>
+  </aside>
+</div>
+<div id="flash"></div>
+
+<!-- ============ MODAL HƯỚNG DẪN LIVE & CHỨC NĂNG (?) ============ -->
+<div id="helpModal" class="modal" aria-hidden="true">
+  <div class="mbox">
+    <div class="mhead">
+      <div class="mtitle"><span>❓</span>Hướng Dẫn Live Game TikTok &amp; Chức Năng Phòng Live</div>
+      <button class="ibtn" id="btnCloseHelp" title="Đóng (Esc)">✕</button>
+    </div>
+    <div class="mtabs" id="helpTabs">
+      <button data-htab="start" class="on">🚀 Cách Live TikTok</button>
+      <button data-htab="features">🎮 Chức Năng Phòng Live</button>
+      <button data-htab="gifts">🎁 Quà API &amp; Mốc OBS</button>
+      <button data-htab="audio">🔊 Âm Thanh &amp; Voice</button>
+      <button data-htab="tips">⌨️ Phím Tắt &amp; Mẹo</button>
+    </div>
+    <div class="mbody">
+      <!-- Tab 1: Cách Live TikTok -->
+      <div class="hpage on" data-hpage="start">
+        <div class="hcard">
+          <h4>Bước 1 · Khởi động Game</h4>
+          <p>Nhấp đúp file <code>start.bat</code> (hoặc chạy <code>python server.py</code>). Mở trang game trên trình duyệt, <b>bấm 1 lần lên sân khấu</b> để kích hoạt âm thanh &amp; nhạc nền.</p>
+        </div>
+        <div class="hcard">
+          <h4>Bước 2 · Đưa Sân Khấu 9:16 Lên TikTok LIVE Studio / OBS</h4>
+          <p><b>Cách 1 (Khuyên dùng – Browser Source):</b> Mở tab <b>Link OBS</b> (cột trái) → Copy <i>Link có nền</i> hoặc <i>Link nền trong suốt (lồng lên camera thật)</i> → trong OBS / TikTok LIVE Studio thêm <b>Browser Source</b>, kích thước <b>1080 × 1920</b>, tích <i>Control audio via OBS</i>.</p>
+          <p style="margin-top:5px"><b>Cách 2 (Quay cửa sổ nhanh):</b> Dùng <i>Window Capture</i> chọn cửa sổ trình duyệt này rồi bấm phím <b>H</b> để ẩn 2 bảng điều khiển, chỉ giữ lại sân khấu 9:16.</p>
+        </div>
+        <div class="hcard">
+          <h4>Bước 3 · Kết Nối Bình Luận, Tim &amp; Quà Thật Từ Phòng TikTok LIVE</h4>
+          <p><b>• Cách A (Dùng TikFinity):</b> Mở TikFinity → kết nối nick TikTok của bạn → bật <i>WebSocket API</i> (cổng mặc định <code>21213</code>). Game tự động nối vào <code>ws://127.0.0.1:21213</code>.</p>
+          <p style="margin-top:5px"><b>• Cách B (Dùng Bridge Python kèm sẵn):</b> Cài <code>pip install websockets TikTokLive</code> → chạy <code>python bridge/tiktok_bridge.py</code> → nhập <code>@username</code> kênh đang LIVE ở tab <b>Lệnh Comment</b> → bấm <b>Nối</b>.</p>
+        </div>
+        <div class="hcard">
+          <h4>Bước 4 · Chọn Cấu Hình Mượt Theo Máy</h4>
+          <p>Trong tab <b>Đêm Lễ Hội</b> (cột phải): chọn chủ đề (Hồ Hoàn Kiếm, Sông Hương, Chợ Xuân, Thăng Long, EDM), chọn mức chống lag (<i>Siêu Nhẹ / Cân Bằng / Siêu Đẹp</i>) và Preset (<i>Khởi Động / Giờ Cao Điểm / Đua Top Đại Gia</i>).</p>
+        </div>
+      </div>
+
+      <!-- Tab 2: Chức năng phòng live -->
+      <div class="hpage" data-hpage="features">
+        <div class="hgrid">
+          <div class="hcard">
+            <h4>👋 Vào Phòng (Join Room)</h4>
+            <p>Khán giả vừa vào sẽ hóa <b>Chibi mặc 8 bộ đồ Tết</b> (Áo dài, Mấn, Nón lá, Khăn đóng, Mũ Thần Tài, cầm Lì xì/Đèn lồng/Quạt/Hoa mai) và MC AI đọc lời chào kéo tương tác 3 giây đầu.</p>
+          </div>
+          <div class="hcard">
+            <h4>❤️ Thả Tim (Like)</h4>
+            <p>Thả tim bắn <b>pháo hoa cơ bản đa sắc từ dưới lên</b>; đủ <b>300 tim</b> bắn <b>pháo hoa đối xứng 2 bên trái – phải</b> cực đẹp. Thả tim không làm tăng thanh xu lên cấp quà.</p>
+          </div>
+          <div class="hcard">
+            <h4>🎆 Pháo Hoa Chữ 100% Hạt Lửa</h4>
+            <p>Comment lời chúc, tên tỉnh thành, điều ước (VD: <i>Chúc Tết 2027, Hà Nội, Tài Lộc...</i>) sẽ bắn <b>pháo hoa chữ 100% tia lửa</b> (5 kiểu màu luân phiên, xếp hàng chống đè) + thả Đèn Trời.</p>
+          </div>
+          <div class="hcard">
+            <h4>🍾 Comment Hài &amp; Đồ Uống</h4>
+            <p>Gõ <i>haha, hihi, =))</i> hoặc <b>coca, rượu vang, sâm panh, bia, trà sữa, cocktail</b> → nổ ngẫu nhiên <b>6 loại pháo chai nước + 8 biểu cảm pháo hoa</b> cực vui!</p>
+          </div>
+          <div class="hcard">
+            <h4>🎨 Đổi Màu Pháo &amp; Mốc Comment AVT</h4>
+            <p>• Gõ <code>!mau do / cam / vang / xanh / tim / hong / cauvong</code> để chọn màu pháo riêng.<br>• Đủ mốc comment cá nhân / toàn phòng → bắn <b>Pháo Phác Họa Đúng Ảnh Avatar</b> + khắc tên 3D!</p>
+          </div>
+          <div class="hcard">
+            <h4>⏱ Giờ Vàng · Minigame · Đại Lễ 30p–120p+</h4>
+            <p>• Đầy thanh Năng Lượng → <b>Giờ Vàng 60s</b> (pháo x2, điểm x2, cực quang, nhạc EDM).<br>• Mỗi 15p: Minigame <b>Đoán Số 00–99</b> &amp; 30s pháo miễn phí.<br>• Mốc <b>30p · 60p · 90p · 120p+</b>: Đại lễ tăng cấp dần (Rồng Vàng, Phượng Hoàng, Vòng Xoáy Thiên Hà).</p>
+          </div>
+        </div>
+        <div class="hcard row between" style="margin-top:8px">
+          <div><b>Ghim luật chơi cho khán giả trên phòng TikTok LIVE</b><div class="muted sm">Copy sẵn đoạn hướng dẫn ngắn gọn để dán vào bình luận ghim</div></div>
+          <button class="btn mint sm" id="btnCopyRules">📋 Copy Luật Chơi</button>
+        </div>
+      </div>
+
+      <!-- Tab 3: Quà API & Mốc OBS -->
+      <div class="hpage" data-hpage="gifts">
+        <div class="hcard">
+          <h4>🔄 Tự Động Đồng Bộ API Quà TikTok (~820 Quà Thật)</h4>
+          <p>Game tự động tải danh mục quà thật + ảnh icon chính thức từ TikTok Webcast API ngay khi mở game, khi bấm <b>Nối</b> phòng LIVE và tự làm mới mỗi 10 phút.</p>
+        </div>
+        <div class="hcard">
+          <h4>👁 Ẩn / Hiện &amp; Thay Thế Từng Mốc Quà Trên OBS</h4>
+          <p>Vào tab <b>Quà API → Kho Quà API</b>, mục <i>Mốc Quà Ẩn/Hiện Trên OBS</i>:</p>
+          <p>• Bấm <b>👁 / 🚫</b> để ẩn hoặc hiện riêng từng mốc trên thanh quà 9:16 (tự chia cột cân đối).<br>• Bấm <b>+ Thêm / ✕ / ▲</b> để hiển thị từ 1–6 mốc và đổi vị trí.<br>• Gõ trực tiếp vào ô tên để đổi nhãn trên OBS; chọn 1 slot rồi bấm <b>★ S1..S6</b> ở danh sách quà để thay món quà TikTok bất kỳ.<br>• Mọi thay đổi tự đồng bộ tức thì sang cửa sổ OBS <code>?obs=1</code>!</p>
+        </div>
+        <div class="hcard">
+          <h4>⚙️ Chỉnh Mốc Xu Tùy Ý &amp; Combo Quà Nhỏ</h4>
+          <p>Vào <b>Quà API → Mốc Quà Tùy Ý</b> để đổi số xu tối thiểu và đổi hiệu ứng pháo của cả 8 mốc (bao gồm Phác Họa Avatar, Rồng Vàng, Phượng Hoàng, Chòm Sao, Đại Tiệc 30s 4 đợt).<br><b>Combo quà nhỏ:</b> x10 Quạt cầu vồng · x20 Mưa Avatar · x30 Liên thanh 15 quả · x50/x100 Đại Tiệc Mini 3 đợt.</p>
+        </div>
+      </div>
+
+      <!-- Tab 4: Âm thanh & Voice -->
+      <div class="hpage" data-hpage="audio">
+        <div class="hcard">
+          <h4>🔊 Âm Thanh Sự Kiện Tách Riêng (SFX &amp; BGM)</h4>
+          <p>Vào <b>Âm &amp; Voice → Âm Thanh &amp; SFX</b>: chọn 4 phong cách nhạc nền tự phối (Tết Ngũ Cung, Lofi Sông Hương, EDM, Trống Hội Lân) hoặc nạp MP3 riêng. Tùy chọn kiểu âm thanh hoặc bấm <b>📂</b> gắn file <code>.mp3/.wav</code> riêng cho từng sự kiện: <i>Pháo nổ, Bình luận, Chia sẻ/Follow, Thả tim, Quà nhỏ, Quà VIP, Mốc Comment</i>.</p>
+        </div>
+        <div class="hcard">
+          <h4>🎙️ Giọng Nam / Nữ Tiếng Việt &amp; Nguồn Giọng Ngoài</h4>
+          <p>Vào <b>Âm &amp; Voice → Voice &amp; File Ngoài</b>:</p>
+          <p>• Chọn giọng AI chuẩn studio miễn phí: <b>Hoài My AI (Nữ)</b>, <b>Nam Minh AI (Nam)</b>, Hoạt Náo, Trầm Hùng, Chibi hoặc giọng trình duyệt Nam/Nữ.<br>• Chọn 8 hiệu ứng giọng lạ (Sóc con, Đại tướng, Robot, Thần thoại, Bản tin Giao thừa...).<br>• Tích hợp nguồn ngoài: <b>FPT.AI TTS</b> (7 giọng Bắc/Trung/Nam) hoặc <b>URL API TTS tùy chỉnh</b>.<br>• Gắn <b>📂 File máy</b> (lưu tự động IndexedDB) hoặc <b>🔗 Link MP3 ngoài</b> cho 6 tình huống MC với 4 chế độ kết hợp.<br>• Tích hợp sẵn 5 bộ kịch bản MC (Chào vào phòng, Giữ nhịp phòng trầm mỗi 2–3p, Cảm ơn Follow/Tim, Tri ân Quà, Bong bóng Chibi).</p>
+        </div>
+      </div>
+
+      <!-- Tab 5: Phím tắt & Mẹo -->
+      <div class="hpage" data-hpage="tips">
+        <div class="hcard">
+          <h4>⌨️ Phím Tắt &amp; Thao Tác Nhanh</h4>
+          <div class="klist">
+            <div><kbd>H</kbd> Ẩn / hiện 2 bảng điều khiển trái &amp; phải</div>
+            <div><kbd>F</kbd> Bật / tắt chế độ toàn màn hình</div>
+            <div><kbd>?</kbd> Mở / đóng bảng Hướng Dẫn này (<kbd>Esc</kbd> để đóng)</div>
+            <div><kbd>Click bầu trời</kbd> Bật âm thanh &amp; bắn pháo hoa ngay tại điểm bấm</div>
+            <div><kbd>Click mặt nước</kbd> Bắn Thủy Lôi Hoa Đăng phản chiếu mặt sông</div>
+            <div><kbd>Click thanh quà 9:16</kbd> Bắn thử nhanh đúng mốc quà đó</div>
+          </div>
+        </div>
+        <div class="hcard">
+          <h4>🛠️ Xử Lý Nhanh Thường Gặp</h4>
+          <p>• <b>Chưa nghe thấy tiếng:</b> Do trình duyệt chặn tự phát, chỉ cần bấm 1 cái lên sân khấu là âm thanh &amp; MC AI hoạt động ngay.<br>• <b>Nền OBS muốn trong suốt đè lên camera:</b> Dùng <i>Link nền trong suốt</i> (có <code>&amp;alpha=1</code>) trong tab <b>Link OBS</b>.<br>• <b>Muốn chạy thử trước khi lên LIVE:</b> Vào tab <b>Giả Lập</b> test từng nút hoặc bật <i>Tự động giả lập phòng live đông người</i>.<br>• <b>Mỗi lần chỉnh cấu hình cho OBS Browser Source:</b> Bấm <b>Lưu &amp; Đồng Bộ OBS</b> (hoặc mở <code>?obs=1</code> cùng máy sẽ tự cập nhật tức thì).</p>
+        </div>
+      </div>
+    </div>
+    <div class="mfoot">
+      <span class="muted sm">Pháo Hoa Đón Tết · TikTok LIVE Interactive Game</span>
+      <button class="btn mint sm" id="btnCloseHelp2">Đã hiểu · Bắt đầu ngay</button>
+    </div>
+  </div>
+</div>
+
+<script src="js/util.js"></script>
+<script src="js/gifts.js"></script>
+<script src="js/soundstore.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/bridge.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

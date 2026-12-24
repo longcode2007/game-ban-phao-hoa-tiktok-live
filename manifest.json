@@ -1,0 +1,10 @@
+{
+  "name": "Pháo Hoa Đón Tết – TikTok LIVE",
+  "short_name": "Pháo Hoa LIVE",
+  "start_url": "./index.html?phone=1&fit=cover&safe=1",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#06110d",
+  "theme_color": "#06110d",
+  "description": "Game tương tác Pháo Hoa Đón Tết chuẩn khung điện thoại dọc 9:16 cho TikTok LIVE"
+}

@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Test Comment Đủ Số Lượng – Pháo Hoa TikTok LIVE</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:"Segoe UI",Arial,sans-serif}
+  body{background:#07130f;color:#e9fff6;display:grid;grid-template-rows:auto 1fr;height:100vh;overflow:hidden}
+  header{display:flex;align-items:center;gap:10px;padding:10px 14px;background:#0c1e18;border-bottom:1px solid #1e4234;flex-wrap:wrap}
+  header b{color:#38e6a2}
+  button{background:#38e6a2;color:#04291b;border:0;border-radius:8px;padding:7px 12px;font-weight:800;cursor:pointer}
+  button.sec{background:#122b22;color:#d9fff0;border:1px solid #245240}
+  #wrap{display:grid;grid-template-columns:1fr 380px;min-height:0}
+  iframe{width:100%;height:100%;border:0}
+  #panel{background:#091712;border-left:1px solid #1e4234;padding:12px;overflow:auto;display:flex;flex-direction:column;gap:10px}
+  .box{background:#0e221b;border:1px solid #1e4234;border-radius:10px;padding:10px;font-size:12.5px;line-height:1.55}
+  pre{background:#050e0b;border:1px solid #18362a;border-radius:8px;padding:8px;font-size:11px;color:#9ef5d1;white-space:pre-wrap;word-break:break-word;max-height:360px;overflow:auto}
+  .ok{color:#38e6a2;font-weight:700}.warn{color:#ffd23f;font-weight:700}
+</style>
+</head>
+<body>
+<header>
+  <b>🧪 TEST COMMENT ĐỦ SỐ LƯỢNG</b>
+  <button id="btnRun100">Chạy Test 100 Comment</button>
+  <button class="sec" id="btnRun20">Test 20 Comment (1 người)</button>
+  <button class="sec" id="btnT30">Test 30p</button>
+  <button class="sec" id="btnT60">Test 60p</button>
+  <button class="sec" id="btnT90">Test 90p</button>
+  <button class="sec" id="btnT120">Test 120p+</button>
+  <span id="status">Đang tải game...</span>
+</header>
+<div id="wrap">
+  <iframe id="gameFrame" src="../index.html"></iframe>
+  <aside id="panel">
+    <div class="box" id="summary">Chờ chạy bài test...</div>
+    <pre id="testOutput">{}</pre>
+  </aside>
+</div>
+<script>
+const frame = document.getElementById('gameFrame');
+const statusEl = document.getElementById('status');
+const summaryEl = document.getElementById('summary');
+const outEl = document.getElementById('testOutput');
+
+const MSGS = [
+  'Chúc mừng năm mới 2027!',
+  'An khang thịnh vượng',
+  'hahaha pháo đẹp quá =))',
+  '!mau cauvong',
+  'Tài lộc đầy nhà nha cả phòng',
+  'Xin chào mọi người',
+  'Chúc cả nhà Tết vui vẻ',
+  'hihi mèo thần tài ơi',
+  'Chúc idol mãi rực rỡ',
+  'đm spam test lọc từ cấm'
+];
+
+async function runTest(total, singleUser) {
+  const w = frame.contentWindow;
+  const d = frame.contentDocument;
+  let Game, FX;
+  try { Game = w.eval('Game'); FX = w.eval('FX'); } catch (e) { }
+  if (!Game || !FX) { statusEl.textContent = 'Game chưa sẵn sàng!'; return; }
+
+  // Chuyển sang tab Nhật Ký để quan sát log
+  d.querySelector('[data-tab="log"]')?.click();
+
+  const errors = [];
+  const onErr = e => errors.push(String(e.message || e));
+  w.addEventListener('error', onErr);
+
+  const before = {
+    golden: Game.golden,
+    coins: Game.stats.coins,
+    likes: Game.stats.likes,
+    particles: FX.count,
+    rockets: FX.rocketCount,
+    logRows: d.querySelectorAll('#log div').length
+  };
+
+  statusEl.textContent = `Đang gửi ${total} comment...`;
+  const checkpoints = [];
+  for (let i = 1; i <= total; i++) {
+    const idx = singleUser ? 1 : ((i - 1) % 25) + 1;
+    const msg = MSGS[(i - 1) % MSGS.length];
+    try {
+      Game.onComment({ id: 'test_u_' + idx, name: 'Khách ' + idx }, msg);
+    } catch (ex) { errors.push(ex.message); }
+    if (i === 10 || i === 25 || i === 50 || i === 100 || i === total) {
+      await new Promise(r => setTimeout(r, 320));
+      checkpoints.push({
+        sent: i,
+        particles: FX.count,
+        rockets: FX.rocketCount,
+        goldenActive: Game.golden > 0,
+        mcCaption: Game.MC.capText || ''
+      });
+    }
+  }
+  await new Promise(r => setTimeout(r, 900));
+  w.removeEventListener('error', onErr);
+
+  const logTexts = [...d.querySelectorAll('#log div')].map(x => x.textContent);
+  const milestoneLogs = logTexts.filter(t => /giờ vàng|mốc|cấp|đại tiệc|sự kiện/i.test(t));
+
+  const res = {
+    mode: singleUser ? `1 người gửi ${total} comment` : `25 người gửi tổng ${total} comment`,
+    before,
+    after: {
+      goldenActive: Game.golden > 0,
+      coins: Game.stats.coins,
+      likes: Game.stats.likes,
+      particles: FX.count,
+      rockets: FX.rocketCount,
+      logRows: logTexts.length,
+      mcCaption: Game.MC.capText || '',
+      milestoneEventTriggered: milestoneLogs.length > 0,
+      milestoneLogs,
+      errors
+    },
+    checkpoints
+  };
+
+  outEl.textContent = JSON.stringify(res, null, 2);
+  summaryEl.innerHTML = `
+    <div><b>Kết quả (${res.mode}):</b></div>
+    <div>• Lỗi JS: <span class="ok">${errors.length}</span></div>
+    <div>• Sự kiện mốc số lượng comment: <span class="warn">${res.after.milestoneEventTriggered ? 'CÓ' : 'KHÔNG CÓ'}</span></div>
+    <div>• Tăng Năng Lượng / Giờ Vàng: <span class="warn">${res.after.goldenActive ? 'CÓ' : 'KHÔNG (0%)'}</span></div>
+    <div>• Tên lửa pháo đang bay: <b>${res.after.rockets}</b> · Hạt pháo: <b>${res.after.particles}</b></div>
+    <div>• Số dòng log nhận được: <b>${res.after.logRows}</b> (trần log 120 dòng)</div>
+  `;
+  statusEl.textContent = 'Hoàn tất test!';
+}
+
+document.getElementById('btnRun100').onclick = () => runTest(100, false);
+document.getElementById('btnRun20').onclick = () => runTest(20, true);
+[30, 60, 90, 120].forEach(m => {
+  document.getElementById('btnT' + m).onclick = () => {
+    const Game = frame.contentWindow.eval('Game');
+    Game.Timeline.trigger(m);
+    statusEl.textContent = `Đã kích hoạt Đại Lễ Mốc ${m} Phút!`;
+  };
+});
+
+frame.addEventListener('load', () => {
+  statusEl.textContent = 'Game đã sẵn sàng';
+  if (new URLSearchParams(location.search).get('run') === '1') {
+    setTimeout(() => runTest(100, false), 900);
+  }
+});
+</script>
+</body>
+</html>

@@ -176,7 +176,7 @@ body.hide-ui #app{grid-template-columns:0 1fr 0}
 body.hide-ui .panel{display:none}
 body.hide-ui #footerPill,body.hide-ui #center:before,body.hide-ui #center:after{display:none}
 body.nogiftbar #giftBar{display:none}
-body.tiktok-safe #giftBar{bottom:18.5%}
+body.tiktok-safe #giftBar{bottom:22.5%}
 /* OBS & Phone 9:16 mode */
 body.obs,body.phone{background:#000;overflow:hidden;touch-action:manipulation}
 body.obs{background:transparent}

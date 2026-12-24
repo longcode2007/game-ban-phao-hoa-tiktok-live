@@ -48,7 +48,7 @@ const DEFAULT_CFG = {
   extTtsKey: '', extTtsVoice: 'banmai', extTtsUrl: '', voiceUrls: {},
   joinVoice: true, idleVoice: true,
   textFwMode: 'smart', textFwKw: 'chúc, tết, an khang, tài lộc, yêu, vui, năm mới, phát tài, vạn sự, bình an, hạnh phúc, 2027, ước, giàu',
-  showToast: true, shake: true, showTop: true, showNames: true, showCaption: true, showGiftBar: true, showFps: false,
+  showToast: true, shake: true, showTop: true, showNames: true, showCaption: true, showGiftBar: true, showCountdown: true, showFps: false,
   tiktokSafe: false, showSafeGuide: false, obsFit: 'contain', apiBase: '', remoteSync: true, muteControlAudio: false,
   wsUrl: 'ws://127.0.0.1:21213', autoConnect: true, username: '', signKey: '', roomId: '',
   lanternKw: '', banned: 'đm,dm,đmm,vcl,vl,địt,lồn,cặc,buồi,óc chó,súc vật,ngu như', maxWish: 26,

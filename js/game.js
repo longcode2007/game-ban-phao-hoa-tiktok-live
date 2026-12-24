@@ -898,10 +898,15 @@ const Game = (() => {
     if (CFG.autoSim && !STAGE_ONLY) Sim.tick(dt);
   }
 
+  /* ---------- Đếm ngược Tết Nguyên Đán 2027 (Mùng 1 Tết Đinh Mùi: 00:00 06/02/2027 giờ VN UTC+7) ---------- */
+  const TET_2027_MS = Date.parse('2027-02-06T00:00:00+07:00');
+  let tet2027Fired = false;
+
   /* ---------- HUD ---------- */
   function drawHUD(ctx, fps) {
     // Vùng an toàn TikTok LIVE: tránh cụm Header chủ phòng / mắt xem phía trên (khoảng 60px)
     const topOff = CFG.tiktokSafe ? 56 : 0;
+    const cdOff = CFG.showCountdown !== false ? 48 : 0;
     // thanh năng lượng
     const x = 12, y = 10 + topOff, w = W - 24, h = 58;
     ctx.save();
@@ -926,10 +931,81 @@ const Game = (() => {
     ctx.strokeText(lbl, bx + bw / 2, by + bh / 2 + 0.5); ctx.fillText(lbl, bx + bw / 2, by + bh / 2 + 0.5);
     ctx.restore();
 
+    // Đồng hồ đếm ngược Tết Nguyên Đán 2027 (Đinh Mùi · 06/02/2027)
+    if (CFG.showCountdown !== false) {
+      const cy = y + h + 6, ch = 42;
+      const diff = TET_2027_MS - Date.now();
+      ctx.save();
+      roundRect(ctx, x, cy, w, ch, 12);
+      const cbg = ctx.createLinearGradient(x, cy, x + w, cy);
+      cbg.addColorStop(0, 'rgba(62, 10, 26, 0.86)');
+      cbg.addColorStop(0.5, 'rgba(34, 8, 28, 0.84)');
+      cbg.addColorStop(1, 'rgba(58, 18, 12, 0.86)');
+      ctx.fillStyle = cbg; ctx.fill();
+      ctx.strokeStyle = 'rgba(246, 200, 76, 0.65)'; ctx.lineWidth = 1.3; ctx.stroke();
+
+      if (diff <= 0) {
+        if (!tet2027Fired) { tet2027Fired = true; try { startGolden(); } catch (e) { } }
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.font = `900 13.5px ${FONT}`; ctx.fillStyle = '#ffe066';
+        ctx.fillText('🎆 CHÚC MỪNG NĂM MỚI TẾT ĐINH MÙI 2027! 🧧', x + w / 2, cy + ch / 2 + 0.5);
+      } else {
+        const totalSec = Math.floor(diff / 1000);
+        const days = Math.floor(totalSec / 86400);
+        const hours = Math.floor((totalSec % 86400) / 3600);
+        const mins = Math.floor((totalSec % 3600) / 60);
+        const secs = totalSec % 60;
+        const pad2 = n => String(n).padStart(2, '0');
+
+        // Nhãn bên trái
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.font = `900 11.5px ${FONT}`; ctx.fillStyle = '#ffd77a';
+        ctx.fillText('🏮 TẾT NGUYÊN ĐÁN 2027', x + 12, cy + 14);
+        ctx.font = `700 9.5px ${FONT}`; ctx.fillStyle = '#ffb8c6';
+        ctx.fillText('Mùng 1 Đinh Mùi · 06/02/2027', x + 12, cy + 30);
+
+        // 4 ô đếm ngược: Ngày · Giờ · Phút · Giây
+        const units = [
+          [String(days).padStart(2, '0'), 'NGÀY'],
+          [pad2(hours), 'GIỜ'],
+          [pad2(mins), 'PHÚT'],
+          [pad2(secs), 'GIÂY']
+        ];
+        const boxW = 54, boxH = 32, gap = 7;
+        const startX = x + w - 10 - (boxW * 4 + gap * 3);
+        const by0 = cy + (ch - boxH) / 2;
+        units.forEach(([num, unit], idx) => {
+          const ux = startX + idx * (boxW + gap);
+          const isSec = idx === 3;
+          roundRect(ctx, ux, by0, boxW, boxH, 8);
+          ctx.fillStyle = isSec ? 'rgba(180, 32, 48, 0.72)' : 'rgba(10, 4, 16, 0.65)';
+          ctx.fill();
+          ctx.strokeStyle = isSec ? 'rgba(255, 224, 102, 0.9)' : 'rgba(246, 200, 76, 0.45)';
+          ctx.lineWidth = isSec ? 1.3 : 1;
+          ctx.stroke();
+
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.font = `900 14px ${FONT}`;
+          ctx.fillStyle = isSec ? '#fff3a8' : '#ffffff';
+          ctx.fillText(num, ux + boxW / 2, by0 + 12);
+          ctx.font = `800 7.5px ${FONT}`;
+          ctx.fillStyle = isSec ? '#ffe066' : '#7dffcf';
+          ctx.fillText(unit, ux + boxW / 2, by0 + 25.5);
+
+          if (idx < 3) {
+            ctx.font = `900 12px ${FONT}`;
+            ctx.fillStyle = 'rgba(255, 215, 122, 0.75)';
+            ctx.fillText(':', ux + boxW + gap / 2, by0 + 14);
+          }
+        });
+      }
+      ctx.restore();
+    }
+
     // TOP 3
     if (CFG.showTop) {
       const top = topScore(3); if (top.length) {
-        const tx = W - 132, ty = 78 + topOff; ctx.save(); roundRect(ctx, tx, ty, 120, 18 + top.length * 22, 10); ctx.fillStyle = 'rgba(20,6,24,.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(246,200,76,.35)'; ctx.stroke();
+        const tx = W - 132, ty = 78 + topOff + cdOff; ctx.save(); roundRect(ctx, tx, ty, 120, 18 + top.length * 22, 10); ctx.fillStyle = 'rgba(20,6,24,.6)'; ctx.fill(); ctx.strokeStyle = 'rgba(246,200,76,.35)'; ctx.stroke();
         ctx.font = `800 9.5px ${FONT}`; ctx.fillStyle = '#ffd77a'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('🏆 TOP ĐÊM NAY', tx + 8, ty + 10);
         top.forEach((u, i) => {
           const yy = ty + 27 + i * 22; ctx.save(); ctx.beginPath(); ctx.arc(tx + 16, yy, 8, 0, TAU); ctx.clip(); ctx.drawImage(getAvatar(u), tx + 8, yy - 8, 16, 16); ctx.restore();
@@ -965,7 +1041,7 @@ const Game = (() => {
     }
     // Minigame
     if (Mini.active) {
-      ctx.save(); const yy = 80 + topOff; roundRect(ctx, 12, yy, 150, 46, 12); ctx.fillStyle = 'rgba(6,60,50,.8)'; ctx.fill(); ctx.strokeStyle = '#7dffe0'; ctx.stroke();
+      ctx.save(); const yy = 80 + topOff + cdOff; roundRect(ctx, 12, yy, 150, 46, 12); ctx.fillStyle = 'rgba(6,60,50,.8)'; ctx.fill(); ctx.strokeStyle = '#7dffe0'; ctx.stroke();
       ctx.fillStyle = '#7dffe0'; ctx.font = `900 11px ${FONT}`; ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('🎯 ĐOÁN SỐ 00–99', 22, yy + 14);
       ctx.fillStyle = '#fff'; ctx.font = `800 12px ${FONT}`; ctx.fillText(`Còn ${Math.ceil(Mini.left)}s · ${Mini.guesses.size} lượt`, 22, yy + 32); ctx.restore();
     }

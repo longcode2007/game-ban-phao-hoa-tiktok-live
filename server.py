@@ -79,13 +79,49 @@ def fetch_tiktok_gifts(room_id: str = "") -> list:
     return out
 
 
+ALLOWED_EDGE_VOICES = {
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural",
+    "en-US-AvaMultilingualNeural",
+    "en-US-EmmaMultilingualNeural",
+    "en-US-AndrewMultilingualNeural",
+    "en-US-BrianMultilingualNeural",
+    "fr-FR-VivienneMultilingualNeural",
+    "fr-FR-RemyMultilingualNeural",
+}
+
+
 async def _edge_tts_bytes(text: str, voice: str, rate: str, pitch: str) -> bytes:
-    comm = edge_tts.Communicate(text=text, voice=voice, rate=rate, pitch=pitch)
+    kw = {"text": text, "voice": voice, "rate": rate}
+    if pitch and pitch != "+0Hz":
+        kw["pitch"] = pitch
+    comm = edge_tts.Communicate(**kw)
     buf = bytearray()
     async for chunk in comm.stream():
         if chunk.get("type") == "audio":
             buf.extend(chunk["data"])
     return bytes(buf)
+
+
+async def _edge_tts_reliable(text: str, voice: str, rate: str, pitch: str) -> bytes:
+    for attempt in range(3):
+        try:
+            use_pitch = pitch if attempt == 0 else "+0Hz"
+            data = await asyncio.wait_for(_edge_tts_bytes(text, voice, rate, use_pitch), timeout=7.5)
+            if len(data) > 256:
+                return data
+        except Exception:
+            await asyncio.sleep(0.15)
+    is_male = ("Nam" in voice) or ("Andrew" in voice) or ("Brian" in voice) or ("Remy" in voice)
+    hd_fb = "en-US-AndrewMultilingualNeural" if is_male else "en-US-AvaMultilingualNeural"
+    if hd_fb != voice:
+        try:
+            data = await asyncio.wait_for(_edge_tts_bytes(text, hd_fb, rate, "+0Hz"), timeout=7.5)
+            if len(data) > 256:
+                return data
+        except Exception:
+            pass
+    return b""
 
 
 def google_tts_bytes(text: str, lang: str = "vi") -> bytes:
@@ -100,8 +136,10 @@ def synth_ai_tts(text: str, voice: str, rate_num: float, pitch_num: float) -> by
     text = text.strip()[:280]
     if not text:
         return b""
-    pct_rate = max(-45, min(80, int(round((rate_num - 1.0) * 100))))
-    hz_pitch = max(-30, min(40, int(round((pitch_num - 1.0) * 35))))
+    pct_rate = max(-35, min(60, int(round((rate_num - 1.0) * 100))))
+    hz_pitch = max(-18, min(18, int(round((pitch_num - 1.0) * 24))))
+    if abs(hz_pitch) < 2:
+        hz_pitch = 0
     rate_str = f"{pct_rate:+d}%"
     pitch_str = f"{hz_pitch:+d}Hz"
     ckey = (voice, rate_str, pitch_str, text)
@@ -113,11 +151,13 @@ def synth_ai_tts(text: str, voice: str, rate_num: float, pitch_num: float) -> by
     if voice == "google:vi":
         data = google_tts_bytes(text, "vi")
     elif HAS_EDGE_TTS:
-        real_voice = voice if voice in ("vi-VN-HoaiMyNeural", "vi-VN-NamMinhNeural") else "vi-VN-HoaiMyNeural"
+        real_voice = voice if voice in ALLOWED_EDGE_VOICES else "vi-VN-HoaiMyNeural"
         try:
-            data = asyncio.run(_edge_tts_bytes(text, real_voice, rate_str, pitch_str))
+            data = asyncio.run(_edge_tts_reliable(text, real_voice, rate_str, pitch_str))
         except Exception as exc:
             print(f"[TTS] Edge fallback sang Google: {exc}", flush=True)
+            data = b""
+        if len(data) <= 256:
             data = google_tts_bytes(text, "vi")
     else:
         data = google_tts_bytes(text, "vi")

@@ -570,8 +570,21 @@ const UI = (() => {
     $('#btnTestVoice')?.addEventListener('click', () => {
       unlockAudio();
       const st = Snd.getVoicePreset(CFG.voiceStyle);
-      Game.MC.say(`Xin chào phòng live pháo hoa đón Tết! Đang thử chế độ ${st.label}!`, 'welcome');
+      Game.MC.say(`Chào mừng cả nhà đến với đêm hội pháo hoa đón Tết Đinh Mùi 2027! Đang thử giọng ${st.label}!`, 'welcome');
     });
+    const quickPickVoice = (key, sampleText, cat = 'welcome') => {
+      unlockAudio();
+      CFG.voice = key;
+      CFG.voiceEngine = 'auto';
+      if ($('#voiceSel')) $('#voiceSel').value = key;
+      if ($('#voiceEngineSel')) $('#voiceEngineSel').value = 'auto';
+      applyCfgChange('voice');
+      saveCfg(true);
+      Game.MC.say(sampleText, cat);
+    };
+    $('#btnPreviewFemale')?.addEventListener('click', () => quickPickVoice('ai:en-US-AvaMultilingualNeural', 'Xin chào cả nhà yêu dấu! Chúc mọi người năm mới 2027 vạn sự như ý, tài lộc ngập tràn!', 'welcome'));
+    $('#btnPreviewMale')?.addEventListener('click', () => quickPickVoice('ai:en-US-AndrewMultilingualNeural', 'Chào mừng quý khán giả đến với đại tiệc pháo hoa rực rỡ đêm nay! Hãy thả tim thật mạnh nào!', 'vip'));
+    $('#btnPreviewDuo')?.addEventListener('click', () => quickPickVoice('ai:duo:vn', 'Chúc mừng đại gia đã kích hoạt đại tiệc pháo hoa đón Tết Đinh Mùi 2027!', 'gift'));
 
     // Modal Hướng dẫn Live & Chức năng (?)
     const helpModal = $('#helpModal');
@@ -771,17 +784,35 @@ const UI = (() => {
     const sel = $('#voiceSel');
     if (!sel) return;
     const fill = () => {
-      const cur = CFG.voice || 'ai:vi-VN-HoaiMyNeural';
+      const cur = CFG.voice || 'ai:duo:vn';
       sel.innerHTML = '';
 
-      // Nhóm 1: Giọng AI Tiếng Việt Nam & Nữ chuẩn studio (Hoài My / Nam Minh / Google)
-      const gAi = document.createElement('optgroup');
-      gAi.label = '🌟 Giọng AI Tiếng Việt (Nam & Nữ)';
-      Snd.AI_VOICES.forEach(v => {
+      // Nhóm 1: MC Song Ca Nam & Nữ
+      const gDuo = document.createElement('optgroup');
+      gDuo.label = '🎭 MC Song Ca Tung Hứng (Nam + Nữ)';
+      Snd.AI_VOICES.filter(v => v.group === 'duo').forEach(v => {
         const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
-        gAi.appendChild(o);
+        gDuo.appendChild(o);
       });
-      sel.appendChild(gAi);
+      sel.appendChild(gDuo);
+
+      // Nhóm 2: Giọng AI Thế Hệ Mới HD (Biểu cảm, siêu mượt)
+      const gHd = document.createElement('optgroup');
+      gHd.label = '✨ Giọng AI Thế Hệ Mới HD (Nam & Nữ Rất Hay)';
+      Snd.AI_VOICES.filter(v => v.group === 'hd').forEach(v => {
+        const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
+        gHd.appendChild(o);
+      });
+      sel.appendChild(gHd);
+
+      // Nhóm 3: Giọng Việt Bản Địa Chuẩn Studio
+      const gVn = document.createElement('optgroup');
+      gVn.label = '🇻🇳 Giọng Việt Bản Địa Chuẩn Studio (Hoài My · Nam Minh)';
+      Snd.AI_VOICES.filter(v => v.group === 'vn').forEach(v => {
+        const o = document.createElement('option'); o.value = v.key; o.textContent = v.label;
+        gVn.appendChild(o);
+      });
+      sel.appendChild(gVn);
 
       // Nhóm 2: Giọng Trình Duyệt (Phân loại sẵn Nam/Nữ Tiếng Việt + giọng hệ thống)
       const gBr = document.createElement('optgroup');

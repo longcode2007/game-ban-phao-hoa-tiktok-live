@@ -7,9 +7,12 @@ Chạy:
 Mặc định lắng nghe tại ws://127.0.0.1:21213 (tương thích giao diện LIVE & BRIDGE).
 """
 import asyncio
+import base64
+import collections
 import json
 import os
 import sys
+import urllib.parse
 import urllib.request
 
 try:
@@ -18,10 +21,114 @@ except ImportError:
     print("Thiếu thư viện websockets. Cài bằng: pip install websockets TikTokLive")
     sys.exit(1)
 
+try:
+    import edge_tts
+    HAS_EDGE_TTS = True
+except Exception:
+    HAS_EDGE_TTS = False
+
 CLIENTS = set()
 CURRENT_TASK = None
 GIFT_CACHE = []
 LAST_CFG = None
+TTS_CACHE = collections.OrderedDict()
+TTS_CACHE_MAX = 180
+
+ALLOWED_EDGE_VOICES = {
+    "vi-VN-HoaiMyNeural",
+    "vi-VN-NamMinhNeural",
+    "en-US-AvaMultilingualNeural",
+    "en-US-EmmaMultilingualNeural",
+    "en-US-AndrewMultilingualNeural",
+    "en-US-BrianMultilingualNeural",
+    "fr-FR-VivienneMultilingualNeural",
+    "fr-FR-RemyMultilingualNeural",
+}
+
+
+def _tts_cache_get(key):
+    val = TTS_CACHE.get(key)
+    if val is not None:
+        TTS_CACHE.move_to_end(key)
+    return val
+
+
+def _tts_cache_put(key, data: bytes):
+    if not data:
+        return
+    TTS_CACHE[key] = data
+    TTS_CACHE.move_to_end(key)
+    while len(TTS_CACHE) > TTS_CACHE_MAX:
+        TTS_CACHE.popitem(last=False)
+
+
+def _google_tts_sync(text: str, lang: str = "vi") -> bytes:
+    q = urllib.parse.quote(text[:200])
+    url = f"https://translate.googleapis.com/translate_tts?ie=UTF-8&client=tw-ob&tl={lang}&q={q}"
+    req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=10) as resp:
+        return resp.read(2 * 1024 * 1024)
+
+
+async def _edge_synth_once(text: str, voice: str, rate: str, pitch: str) -> bytes:
+    kw = {"text": text, "voice": voice, "rate": rate}
+    if pitch and pitch != "+0Hz":
+        kw["pitch"] = pitch
+    comm = edge_tts.Communicate(**kw)
+    buf = bytearray()
+    async for chunk in comm.stream():
+        if chunk.get("type") == "audio":
+            buf.extend(chunk["data"])
+    return bytes(buf)
+
+
+async def synth_studio_tts(text: str, voice: str = "vi-VN-HoaiMyNeural", rate_num: float = 1.04, pitch_num: float = 1.0) -> bytes:
+    text = str(text or "").strip()[:280]
+    if not text:
+        return b""
+    pct_rate = max(-35, min(60, int(round((float(rate_num) - 1.0) * 100))))
+    hz_pitch = max(-18, min(18, int(round((float(pitch_num) - 1.0) * 24))))
+    if abs(hz_pitch) < 2:
+        hz_pitch = 0
+    rate_str = f"{pct_rate:+d}%"
+    pitch_str = f"{hz_pitch:+d}Hz"
+    ckey = (voice, rate_str, pitch_str, text)
+    cached = _tts_cache_get(ckey)
+    if cached:
+        return cached
+
+    data = b""
+    if voice == "google:vi" or not HAS_EDGE_TTS:
+        data = await asyncio.to_thread(_google_tts_sync, text, "vi")
+    else:
+        real_voice = voice if voice in ALLOWED_EDGE_VOICES else "vi-VN-HoaiMyNeural"
+        # Thử tối đa 3 lần (bỏ pitch ở lần thử sau nếu Microsoft trả NoAudioReceived)
+        for attempt in range(3):
+            try:
+                use_pitch = pitch_str if attempt == 0 else "+0Hz"
+                data = await asyncio.wait_for(_edge_synth_once(text, real_voice, rate_str, use_pitch), timeout=7.5)
+                if len(data) > 256:
+                    break
+            except Exception:
+                await asyncio.sleep(0.15)
+        # Nếu giọng Việt bản địa tạm nghẽn, chuyển sang giọng HD đa ngôn ngữ cùng giới tính trước khi về Google
+        if len(data) <= 256:
+            is_male = ("Nam" in real_voice) or ("Andrew" in real_voice) or ("Brian" in real_voice) or ("Remy" in real_voice)
+            hd_fb = "en-US-AndrewMultilingualNeural" if is_male else "en-US-AvaMultilingualNeural"
+            if hd_fb != real_voice:
+                try:
+                    data = await asyncio.wait_for(_edge_synth_once(text, hd_fb, rate_str, "+0Hz"), timeout=7.5)
+                except Exception:
+                    data = b""
+        if len(data) <= 256:
+            try:
+                data = await asyncio.to_thread(_google_tts_sync, text, "vi")
+            except Exception:
+                data = b""
+
+    if len(data) > 256:
+        _tts_cache_put(ckey, data)
+    return data
 
 
 async def send_ws(ws, event: str, data):
@@ -253,6 +360,24 @@ async def handler(ws):
                 await broadcast("syncCfg", {"cfg": LAST_CFG, "from": msg.get("from"), "mid": msg.get("mid")}, exclude_ws=ws)
             elif act == "remote" and msg.get("cmd"):
                 await broadcast("remote", {"cmd": msg["cmd"], "payload": msg.get("payload") or {}, "from": msg.get("from"), "mid": msg.get("mid")}, exclude_ws=ws)
+            elif act == "tts" and msg.get("text"):
+                req_id = str(msg.get("id") or "")
+                async def _handle_tts(target_ws=ws, rid=req_id, m=msg):
+                    try:
+                        audio = await synth_studio_tts(
+                            m.get("text", ""),
+                            m.get("voice", "vi-VN-HoaiMyNeural"),
+                            float(m.get("rate", 1.04) or 1.04),
+                            float(m.get("pitch", 1.0) or 1.0),
+                        )
+                        if audio:
+                            b64 = base64.b64encode(audio).decode("ascii")
+                            await send_ws(target_ws, "ttsResult", {"id": rid, "ok": True, "mime": "audio/mpeg", "audioB64": b64})
+                        else:
+                            await send_ws(target_ws, "ttsResult", {"id": rid, "ok": False})
+                    except Exception as exc:
+                        await send_ws(target_ws, "ttsResult", {"id": rid, "ok": False, "error": str(exc)})
+                asyncio.create_task(_handle_tts())
     finally:
         CLIENTS.discard(ws)
 

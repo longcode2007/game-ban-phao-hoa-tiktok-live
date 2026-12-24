@@ -3,6 +3,7 @@
 const Bridge = (() => {
   let ws = null, reconnectTimer = null, manualClose = false, connected = false, roomState = '';
   const listeners = [], syncListeners = [], remoteListeners = [];
+  const ttsPending = new Map();
   const streakState = new Map(); // theo dõi repeatCount thời gian thực tránh bắn lặp
 
   function emitStatus(state, title, sub) {
@@ -131,6 +132,23 @@ const Bridge = (() => {
           for (const fn of remoteListeners) { try { fn(d.cmd, d.payload || {}, d.mid); } catch (e) { } }
         }
         break;
+      case 'ttsresult': {
+        const rid = String(d.id || '');
+        const p = ttsPending.get(rid);
+        if (p) {
+          ttsPending.delete(rid);
+          clearTimeout(p.to);
+          if (d.ok && d.audioB64) {
+            try {
+              const bin = atob(d.audioB64);
+              const arr = new Uint8Array(bin.length);
+              for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+              p.resolve(arr.buffer);
+            } catch (e) { p.resolve(null); }
+          } else p.resolve(null);
+        }
+        break;
+      }
       case 'error':
         UI.log('🔴 Lỗi Bridge: ' + (d.message || d.error || 'Không rõ'), 'sys');
         break;
@@ -255,5 +273,19 @@ const Bridge = (() => {
     } catch (e) { return false; }
   }
 
-  return { connect, disconnect, linkRoom, requestGifts, startAutoSync, onStatus, onSyncCfg, onRemote, sendSyncCfg, sendRemote, get connected() { return connected; } };
+  function requestTts({ text, voice, rate, pitch }) {
+    if (!ws || ws.readyState !== 1 || !text) return Promise.resolve(null);
+    return new Promise(resolve => {
+      const id = 't_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6);
+      const to = setTimeout(() => { ttsPending.delete(id); resolve(null); }, 10000);
+      ttsPending.set(id, { resolve, to });
+      try {
+        ws.send(JSON.stringify({ action: 'tts', id, text, voice, rate, pitch }));
+      } catch (e) {
+        clearTimeout(to); ttsPending.delete(id); resolve(null);
+      }
+    });
+  }
+
+  return { connect, disconnect, linkRoom, requestGifts, startAutoSync, onStatus, onSyncCfg, onRemote, sendSyncCfg, sendRemote, requestTts, get connected() { return connected; } };
 })();

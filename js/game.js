@@ -640,11 +640,11 @@ const Game = (() => {
           const ok = await Snd.playExternalTts(it.text, rate, () => doneCb());
           if (ok) return;
         }
-        // 2. Giọng AI Tiếng Việt (Hoài My Nữ / Nam Minh Nam / Google Vi qua server.py)
+        // 2. Giọng AI Studio Nam/Nữ (Edge Neural HD / Hoài My / Nam Minh / Song Ca qua Bridge hoặc server.py)
         const wantAi = eng === 'ai' || (eng === 'auto' && (!CFG.voice || String(CFG.voice).startsWith('ai:')));
         if (wantAi) {
-          const vKey = String(CFG.voice || '').startsWith('ai:') ? CFG.voice : 'ai:vi-VN-HoaiMyNeural';
-          const ok = await Snd.playAiTts(it.text, vKey, rate, pitch, () => doneCb());
+          const vKey = String(CFG.voice || '').startsWith('ai:') ? CFG.voice : 'ai:duo:vn';
+          const ok = await Snd.playAiTts(it.text, vKey, rate, pitch, () => doneCb(), it.cat);
           if (ok) return;
         }
         // 3. Dự phòng giọng trình duyệt (Web Speech API)

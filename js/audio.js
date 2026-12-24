@@ -1,10 +1,10 @@
 'use strict';
 /* ===== Studio Âm Thanh & Voice: Web Audio đa phong cách + Gắn File Ngoài (SFX, BGM, Voice) lưu IndexedDB ===== */
 const Snd = (() => {
-  let ctx = null, master, sfxG, bgmG, voiceG, rev, noise, ready = false, ducked = false;
+  let ctx = null, master, sfxG, bgmG, voiceG, voiceBus, voiceWarm, voiceRevG, rev, noise, ready = false, ducked = false;
   let lastBoom = 0, lastLaunch = 0, lastCrackle = 0, activeBooms = 0, lastEvt = {};
   let likeComboStep = 0, likeComboAt = 0;
-  let activeVoiceEl = null;
+  let activeVoiceEl = null, activeVoiceSrc = null, duoTurn = 0;
 
   // Lưu metadata & buffer/url cho các file âm thanh/voice ngoài
   const customMeta = {};    // slot -> { name, blob, url }
@@ -35,12 +35,24 @@ const Snd = (() => {
   ];
 
   const AI_VOICES = [
-    { key: 'ai:vi-VN-HoaiMyNeural',       voice: 'vi-VN-HoaiMyNeural',  label: '👩 Nữ Tiếng Việt · Hoài My AI (Chuẩn tự nhiên)', rMul: 1.0,  pMul: 1.0 },
-    { key: 'ai:vi-VN-NamMinhNeural',      voice: 'vi-VN-NamMinhNeural', label: '👨 Nam Tiếng Việt · Nam Minh AI (Trầm ấm)',      rMul: 1.0,  pMul: 1.0 },
-    { key: 'ai:vi-VN-HoaiMyNeural|hype',  voice: 'vi-VN-HoaiMyNeural',  label: '👩 Nữ Hoạt Náo TikTok (Nhanh, tươi vui)',        rMul: 1.14, pMul: 1.15 },
-    { key: 'ai:vi-VN-NamMinhNeural|deep', voice: 'vi-VN-NamMinhNeural', label: '👨 Nam Trầm Hùng Đại Lễ (Uy lực)',               rMul: 0.94, pMul: 0.78 },
-    { key: 'ai:vi-VN-HoaiMyNeural|cute',  voice: 'vi-VN-HoaiMyNeural',  label: '👩 Nữ Chibi Dễ Thương (Cao, tinh nghịch)',       rMul: 1.16, pMul: 1.45 },
-    { key: 'ai:google:vi',                voice: 'google:vi',           label: '👩 Nữ Google Tiếng Việt (Dự phòng)',             rMul: 1.0,  pMul: 1.0 }
+    // Nhóm 1: MC Song Ca Nam & Nữ tự động tung hứng
+    { key: 'ai:duo:vn', group: 'duo', voice: 'duo:vn', label: '🎭 Song Ca MC Việt (Hoài My Nữ + Nam Minh Nam)', rMul: 1.0, pMul: 1.0, warm: 2.2, rev: 0.06 },
+    { key: 'ai:duo:hd', group: 'duo', voice: 'duo:hd', label: '🎭 Song Ca MC HD Mới (Ava Nữ + Andrew Nam)',     rMul: 1.0, pMul: 1.0, warm: 2.0, rev: 0.06 },
+    // Nhóm 2: Giọng AI Thế Hệ Mới HD (Gen-2 Expressive Neural — Nam & Nữ mới cực hay, giàu cảm xúc)
+    { key: 'ai:en-US-AvaMultilingualNeural',      group: 'hd', voice: 'en-US-AvaMultilingualNeural',      label: '👩 Ava HD · Nữ Ngọt Ngào Truyền Cảm (Mới · Rất Hay)', rMul: 1.0,  pMul: 1.0,  warm: 1.6, rev: 0.05 },
+    { key: 'ai:en-US-EmmaMultilingualNeural',     group: 'hd', voice: 'en-US-EmmaMultilingualNeural',     label: '👩 Emma HD · Nữ Trẻ Trung Năng Động (Mới)',           rMul: 1.04, pMul: 1.0,  warm: 1.2, rev: 0.04 },
+    { key: 'ai:fr-FR-VivienneMultilingualNeural', group: 'hd', voice: 'fr-FR-VivienneMultilingualNeural', label: '👩 Vivienne HD · Nữ Sang Trọng Sân Khấu (Mới)',       rMul: 0.99, pMul: 1.0,  warm: 2.0, rev: 0.08 },
+    { key: 'ai:en-US-AndrewMultilingualNeural',   group: 'hd', voice: 'en-US-AndrewMultilingualNeural',   label: '👨 Andrew HD · Nam Trầm Ấm Phát Thanh (Mới · Rất Hay)', rMul: 1.0,  pMul: 1.0,  warm: 3.0, rev: 0.06 },
+    { key: 'ai:en-US-BrianMultilingualNeural',    group: 'hd', voice: 'en-US-BrianMultilingualNeural',    label: '👨 Brian HD · Nam MC Sự Kiện Đĩnh Đạc (Mới)',         rMul: 1.02, pMul: 1.0,  warm: 2.8, rev: 0.07 },
+    { key: 'ai:fr-FR-RemyMultilingualNeural',     group: 'hd', voice: 'fr-FR-RemyMultilingualNeural',     label: '👨 Remy HD · Nam Hào Sảng Đại Tiệc (Mới)',            rMul: 1.01, pMul: 1.0,  warm: 3.2, rev: 0.1 },
+    // Nhóm 3: Giọng Việt Bản Địa Chuẩn 6 Thanh (Studio Mastering EQ)
+    { key: 'ai:vi-VN-HoaiMyNeural',       group: 'vn', voice: 'vi-VN-HoaiMyNeural',  label: '👩 Hoài My · Nữ Việt Chuẩn Studio (Tự nhiên)',  rMul: 1.0,  pMul: 1.0,  warm: 1.8, rev: 0.04 },
+    { key: 'ai:vi-VN-HoaiMyNeural|hype',  group: 'vn', voice: 'vi-VN-HoaiMyNeural',  label: '👩 Hoài My · Nữ Hoạt Náo TikTok (Tươi vui)',    rMul: 1.08, pMul: 1.06, warm: 1.0, rev: 0.03 },
+    { key: 'ai:vi-VN-HoaiMyNeural|warm',  group: 'vn', voice: 'vi-VN-HoaiMyNeural',  label: '👩 Hoài My · Nữ Dịu Dàng Đêm Giao Thừa',        rMul: 0.95, pMul: 0.98, warm: 2.6, rev: 0.09 },
+    { key: 'ai:vi-VN-NamMinhNeural',      group: 'vn', voice: 'vi-VN-NamMinhNeural', label: '👨 Nam Minh · Nam Việt Trầm Ấm Studio',          rMul: 1.0,  pMul: 1.0,  warm: 3.0, rev: 0.05 },
+    { key: 'ai:vi-VN-NamMinhNeural|hype', group: 'vn', voice: 'vi-VN-NamMinhNeural', label: '👨 Nam Minh · Nam Đấu Trường Sôi Động',          rMul: 1.08, pMul: 1.04, warm: 2.5, rev: 0.04 },
+    { key: 'ai:vi-VN-NamMinhNeural|deep', group: 'vn', voice: 'vi-VN-NamMinhNeural', label: '👨 Nam Minh · Nam Đại Lễ Trầm Hùng (Uy lực)',    rMul: 0.94, pMul: 0.9,  warm: 4.0, rev: 0.14 },
+    { key: 'ai:google:vi',                group: 'vn', voice: 'google:vi',           label: '👩 Google Tiếng Việt (Dự phòng nhẹ)',            rMul: 1.0,  pMul: 1.0,  warm: 1.5, rev: 0.04 }
   ];
 
   const FPT_VOICES = [
@@ -83,6 +95,16 @@ const Snd = (() => {
     voiceG = ctx.createGain(); voiceG.connect(master);
     rev = ctx.createConvolver(); rev.buffer = impulse(2.4);
     const rg = ctx.createGain(); rg.gain.value = 0.45; rev.connect(rg); rg.connect(sfxG);
+    // Chuỗi xử lý Broadcast Studio cho giọng MC AI (lọc ù + ấm giọng + rõ nét xuyên pháo hoa + nén âm phòng thu)
+    const vHp = ctx.createBiquadFilter(); vHp.type = 'highpass'; vHp.frequency.value = 85;
+    voiceWarm = ctx.createBiquadFilter(); voiceWarm.type = 'lowshelf'; voiceWarm.frequency.value = 210; voiceWarm.gain.value = 2.2;
+    const vPres = ctx.createBiquadFilter(); vPres.type = 'peaking'; vPres.frequency.value = 3100; vPres.Q.value = 1.1; vPres.gain.value = 2.8;
+    const vAir = ctx.createBiquadFilter(); vAir.type = 'highshelf'; vAir.frequency.value = 8500; vAir.gain.value = 1.8;
+    const vComp = ctx.createDynamicsCompressor();
+    vComp.threshold.value = -20; vComp.knee.value = 10; vComp.ratio.value = 4; vComp.attack.value = 0.006; vComp.release.value = 0.16;
+    vHp.connect(voiceWarm); voiceWarm.connect(vPres); vPres.connect(vAir); vAir.connect(vComp); vComp.connect(voiceG);
+    voiceRevG = ctx.createGain(); voiceRevG.gain.value = 0.05; vComp.connect(voiceRevG); voiceRevG.connect(rev);
+    voiceBus = vHp;
     const len = ctx.sampleRate * 2; noise = ctx.createBuffer(1, len, ctx.sampleRate);
     const d = noise.getChannelData(0); for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     ready = true; setVolumes(); Music.start();
@@ -170,11 +192,16 @@ const Snd = (() => {
     return true;
   }
 
+  function stopActiveVoice() {
+    if (activeVoiceEl) { try { activeVoiceEl.pause(); } catch (e) { } activeVoiceEl = null; }
+    if (activeVoiceSrc) { try { activeVoiceSrc.stop(); } catch (e) { } activeVoiceSrc = null; }
+  }
+
   function playVoiceUrl(url, onDone, playbackRate = 1) {
     if (!url) return false;
     init();
     try {
-      if (activeVoiceEl) { activeVoiceEl.pause(); activeVoiceEl = null; }
+      stopActiveVoice();
       if (isCtrlMuted()) { if (onDone) setTimeout(() => onDone(true), 400); return true; }
       const a = new Audio(url);
       a.volume = clamp((CFG.volMaster / 100) * ((CFG.volVoice ?? 95) / 100), 0, 1);
@@ -189,6 +216,64 @@ const Snd = (() => {
       setTimeout(() => finish(true), 28000);
       return true;
     } catch (e) { return false; }
+  }
+
+  async function playVoiceBuffer(arrayBuf, onDone, opts = {}) {
+    if (!arrayBuf || arrayBuf.byteLength < 256) return false;
+    init();
+    if (isCtrlMuted()) { if (onDone) setTimeout(() => onDone(true), 400); return true; }
+    try {
+      if (ctx && voiceBus) {
+        const audioBuf = await ctx.decodeAudioData(arrayBuf.slice(0));
+        stopActiveVoice();
+        if (voiceWarm) voiceWarm.gain.setTargetAtTime(opts.warm ?? 2.2, ctx.currentTime, 0.03);
+        if (voiceRevG) voiceRevG.gain.setTargetAtTime(opts.rev ?? 0.05, ctx.currentTime, 0.03);
+        const src = ctx.createBufferSource();
+        src.buffer = audioBuf;
+        src.playbackRate.value = clamp(opts.playbackRate || 1, 0.7, 1.6);
+        const boost = ctx.createGain();
+        boost.gain.value = 1.22;
+        src.connect(boost);
+        boost.connect(voiceBus);
+        activeVoiceSrc = src;
+        duck(true);
+        let ended = false;
+        const finish = ok => {
+          if (ended) return; ended = true;
+          if (activeVoiceSrc === src) activeVoiceSrc = null;
+          duck(false);
+          if (onDone) onDone(ok);
+        };
+        src.onended = () => finish(true);
+        src.start(ctx.currentTime);
+        setTimeout(() => finish(true), Math.min(30000, Math.ceil((audioBuf.duration / src.playbackRate.value) * 1000) + 1200));
+        return true;
+      }
+    } catch (e) { }
+    // Fallback phát qua Audio URL nếu không decode được
+    try {
+      const bUrl = URL.createObjectURL(new Blob([arrayBuf], { type: 'audio/mpeg' }));
+      const started = playVoiceUrl(bUrl, ok => {
+        try { URL.revokeObjectURL(bUrl); } catch (e) { }
+        if (onDone) onDone(ok);
+      }, opts.playbackRate || 1);
+      if (!started) { try { URL.revokeObjectURL(bUrl); } catch (e) { } }
+      return started;
+    } catch (e) { return false; }
+  }
+
+  function resolveAiVoice(voiceKey, cat = '') {
+    let def = AI_VOICES.find(v => v.key === voiceKey) || AI_VOICES[0];
+    if (def.voice === 'duo:vn' || def.voice === 'duo:hd') {
+      const useMale = (cat === 'vip' || cat === 'golden') ? true
+        : (cat === 'welcome' || cat === 'follow') ? (duoTurn++ % 2 === 1)
+        : (duoTurn++ % 2 === 1);
+      const targetKey = def.voice === 'duo:hd'
+        ? (useMale ? 'ai:en-US-AndrewMultilingualNeural' : 'ai:en-US-AvaMultilingualNeural')
+        : (useMale ? 'ai:vi-VN-NamMinhNeural' : 'ai:vi-VN-HoaiMyNeural');
+      def = AI_VOICES.find(v => v.key === targetKey) || def;
+    }
+    return def;
   }
 
   function playCustomVoice(slot, onDone) {
@@ -207,25 +292,31 @@ const Snd = (() => {
     return !!(customMeta[slot]?.url || (CFG.voiceUrls && (CFG.voiceUrls[slot] || '').trim()));
   }
 
-  async function playAiTts(text, voiceKey, rate, pitch, onDone) {
+  async function playAiTts(text, voiceKey, rate, pitch, onDone, cat = '') {
+    const def = resolveAiVoice(voiceKey, cat);
+    const r = clamp((rate || 1.04) * def.rMul, 0.7, 1.55);
+    const p = clamp((pitch || 1.0) * def.pMul, 0.65, 1.45);
+    const playOpts = { warm: def.warm ?? 2.2, rev: def.rev ?? 0.05, playbackRate: def.voice === 'google:vi' ? r : 1 };
+
+    // 1. Ưu tiên gọi Studio AI TTS trực tiếp qua WebSocket Bridge (chạy ngay cả trên GitHub Pages & TikTok LIVE Studio!)
+    if (typeof Bridge !== 'undefined' && Bridge.connected && Bridge.requestTts) {
+      const ab = await Bridge.requestTts({ text, voice: def.voice, rate: r, pitch: p });
+      if (ab && ab.byteLength > 256) {
+        const ok = await playVoiceBuffer(ab, onDone, playOpts);
+        if (ok) return true;
+      }
+    }
+
+    // 2. Fallback gọi HTTP /api/tts qua server.py (local hoặc Server API URL)
     const base = apiUrl('/api/tts');
     if (!base) return false;
-    const def = AI_VOICES.find(v => v.key === voiceKey) || AI_VOICES[0];
-    const r = clamp((rate || 1.1) * def.rMul, 0.6, 1.8);
-    const p = clamp((pitch || 1.0) * def.pMul, 0.5, 1.8);
     const url = `${base}?voice=${encodeURIComponent(def.voice)}&rate=${r.toFixed(2)}&pitch=${p.toFixed(2)}&text=${encodeURIComponent(text)}`;
     try {
       const resp = await fetch(url);
       if (!resp.ok) return false;
-      const blob = await resp.blob();
-      if (!blob || blob.size < 200) return false;
-      const bUrl = URL.createObjectURL(blob);
-      const started = playVoiceUrl(bUrl, ok => {
-        try { URL.revokeObjectURL(bUrl); } catch (e) { }
-        if (onDone) onDone(ok);
-      }, def.voice === 'google:vi' ? r : 1);
-      if (!started) { try { URL.revokeObjectURL(bUrl); } catch (e) { } }
-      return started;
+      const ab = await resp.arrayBuffer();
+      if (!ab || ab.byteLength < 256) return false;
+      return await playVoiceBuffer(ab, onDone, playOpts);
     } catch (e) { return false; }
   }
 
